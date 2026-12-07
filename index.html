@@ -1,0 +1,2326 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Deva Chat Lite</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Grand+Hotel&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #f3f4f6;
+            color: #262626;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .hidden { display: none !important; }
+        .brand-font { font-family: 'Grand Hotel', cursive; }
+
+        #app-wrapper {
+            width: 100%;
+            max-width: 470px;
+            background: #ffffff;
+            min-height: 100vh;
+            border-left: 1px solid #e5e7eb;
+            border-right: 1px solid #e5e7eb;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* Banner & Toast */
+        #install-prompt-banner {
+            background: linear-gradient(90deg, #111827, #1f2937);
+            color: #fff;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 12px;
+        }
+        #in-app-error-toast {
+            position: fixed;
+            top: 56px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 430px;
+            background: #dc2626;
+            color: #fff;
+            font-size: 12px;
+            font-weight: 500;
+            padding: 10px 14px;
+            border-radius: 8px;
+            z-index: 120;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        /* Auth Screen */
+        #auth-screen {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 32px 24px;
+            background: #fff;
+        }
+        .auth-card {
+            border: 1px solid #e5e7eb;
+            padding: 28px 24px;
+            text-align: center;
+            border-radius: 4px;
+            margin-bottom: 12px;
+        }
+        .auth-input {
+            width: 100%;
+            padding: 10px 12px;
+            font-size: 13px;
+            background: #f9fafb;
+            border: 1px solid #d1d5db;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            outline: none;
+        }
+        .auth-input:focus { border-color: #6b7280; }
+        .btn-primary {
+            width: 100%;
+            background: #0095f6;
+            color: #fff;
+            font-weight: 600;
+            padding: 10px 14px;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .btn-primary:hover { background: #0284c7; }
+        .btn-secondary {
+            background: #f3f4f6;
+            color: #111827;
+            font-weight: 600;
+            padding: 7px 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .btn-secondary:hover { background: #e5e7eb; }
+
+        /* Main Layout */
+        #main-screen {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding-bottom: 56px;
+        }
+        #main-header {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            background: #fff;
+            border-bottom: 1px solid #e5e7eb;
+            height: 48px;
+            padding: 0 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .header-title {
+            font-size: 28px;
+            margin: 0;
+            cursor: pointer;
+            user-select: none;
+        }
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            font-size: 20px;
+        }
+        .icon-btn {
+            background: none;
+            border: none;
+            color: inherit;
+            font-size: inherit;
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        /* Stories */
+        #stories-container {
+            display: flex;
+            gap: 12px;
+            padding: 12px;
+            border-bottom: 1px solid #e5e7eb;
+            overflow-x: auto;
+            background: #fff;
+        }
+        #stories-container::-webkit-scrollbar { display: none; }
+        .story-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 64px;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+        .story-ring {
+            padding: 2px;
+            border-radius: 9999px;
+            background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+            position: relative;
+        }
+        .story-ring-none {
+            padding: 2px;
+            border-radius: 9999px;
+            border: 1px solid #e5e7eb;
+            position: relative;
+        }
+        .story-avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 9999px;
+            object-fit: cover;
+            border: 2px solid #fff;
+            display: block;
+        }
+
+        /* Post Cards */
+        .post-card {
+            background: #fff;
+            padding-bottom: 14px;
+            border-bottom: 1px solid #f3f4f6;
+        }
+        .post-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 12px;
+        }
+        .post-author {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+        .post-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 9999px;
+            object-fit: cover;
+            border: 1px solid #e5e7eb;
+        }
+        .post-media-box {
+            position: relative;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            user-select: none;
+        }
+        .post-media {
+            width: 100%;
+            max-height: 520px;
+            object-fit: contain;
+            display: block;
+        }
+        .post-actions {
+            padding: 10px 12px 4px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 20px;
+        }
+        .post-meta {
+            padding: 0 12px;
+            font-size: 12px;
+        }
+
+        /* Grids */
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2px;
+        }
+        .grid-cell {
+            aspect-ratio: 1 / 1;
+            background: #f3f4f6;
+            position: relative;
+            cursor: pointer;
+            overflow: hidden;
+        }
+        .grid-cell img, .grid-cell video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* Profile */
+        .profile-box { padding: 16px; }
+        .profile-top-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+        .profile-avatar-lg {
+            width: 78px;
+            height: 78px;
+            border-radius: 9999px;
+            object-fit: cover;
+            border: 1px solid #e5e7eb;
+            background: #f3f4f6;
+            display: block;
+        }
+        .stats-row {
+            display: flex;
+            gap: 22px;
+            text-align: center;
+            padding-right: 6px;
+        }
+        .stat-num { font-weight: 700; font-size: 15px; }
+        .stat-lbl { font-size: 12px; color: #6b7280; }
+        .profile-btns { display: flex; gap: 8px; margin-top: 10px; }
+        .profile-btns button { flex: 1; }
+
+        /* Bottom Nav */
+        #bottom-nav {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            max-width: 470px;
+            height: 48px;
+            background: #fff;
+            border-top: 1px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            z-index: 40;
+            font-size: 20px;
+        }
+        .nav-active { color: #111827; }
+        .nav-inactive { color: #6b7280; }
+
+        /* Modals */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.65);
+            z-index: 80;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .modal-card {
+            background: #fff;
+            width: 100%;
+            max-width: 410px;
+            border-radius: 12px;
+            overflow: hidden;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+        }
+        .modal-head {
+            padding: 12px 16px;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-weight: 700;
+            font-size: 14px;
+            background: #fff;
+        }
+        .modal-body {
+            padding: 16px;
+            overflow-y: auto;
+        }
+
+        /* DM Chat */
+        #dm-chat-view {
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 96px);
+            background: #fff;
+        }
+        #chat-messages-box {
+            flex: 1;
+            overflow-y: auto;
+            padding: 14px;
+        }
+        .dm-top-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 8px 0 18px;
+            margin-bottom: 12px;
+            border-bottom: 1px solid #f3f4f6;
+        }
+        .msg-row {
+            display: flex;
+            align-items: flex-end;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+        .msg-me { justify-content: flex-end; }
+        .msg-other { justify-content: flex-start; }
+        .msg-bubble {
+            max-width: 75%;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            line-height: 1.4;
+            word-break: break-word;
+        }
+        .bubble-me { background: #0095f6; color: #fff; }
+        .bubble-other { background: #f3f4f6; color: #111827; }
+
+        /* Admin */
+        #admin-panel {
+            position: fixed;
+            inset: 0;
+            background: #030712;
+            color: #fff;
+            z-index: 150;
+            overflow-y: auto;
+        }
+        .admin-box {
+            background: #111827;
+            border: 1px solid #1f2937;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+        .admin-input {
+            width: 100%;
+            background: #030712;
+            border: 1px solid #374151;
+            color: #fff;
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 12px;
+        }
+
+        @keyframes heartBurst {
+            0% { transform: scale(0); opacity: 0; }
+            50% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(1); opacity: 0; }
+        }
+        .animate-heart-burst { animation: heartBurst 0.8s ease-out forwards; }
+        .verified-badge { color: #0095f6; display: inline-flex; align-items: center; }
+    </style>
+</head>
+<body>
+
+    <div id="app-wrapper">
+
+        <!-- UYGULAMA İÇİ ANA EKRANA EKLEME BANNERI -->
+        <div id="install-prompt-banner" class="hidden">
+            <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                <div style="width:32px;height:32px;border-radius:8px;background:#0095f6;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                    <i class="fa-solid fa-mobile-screen-button"></i>
+                </div>
+                <div style="min-width:0;">
+                    <div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Deva Chat Lite'ı Ana Ekrana Ekle</div>
+                    <div style="font-size:10px;color:#d1d5db;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Uygulama gibi hızlı açmak için ana ekranına ekle.</div>
+                </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+                <button type="button" onclick="acceptInstallApp()" style="background:#0095f6;color:#fff;border:none;font-size:11px;font-weight:600;padding:6px 10px;border-radius:6px;cursor:pointer;">Ekle</button>
+                <button type="button" onclick="dismissInstallBanner()" class="icon-btn" style="color:#9ca3af;font-size:13px;"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+        </div>
+
+        <!-- UYGULAMA İÇİ HATA KUTUSU -->
+        <div id="in-app-error-toast" class="hidden">
+            <div style="display:flex;align-items:center;gap:8px;">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                <span id="in-app-error-text">Uygulama içi bir hata oluştu.</span>
+            </div>
+            <button type="button" onclick="hideInAppError()" class="icon-btn" style="color:#fff;font-size:13px;"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        <!-- AUTH SCREEN -->
+        <div id="auth-screen" class="hidden">
+            <div class="auth-card">
+                <h1 class="brand-font" style="font-size:46px;margin:0 0 6px;color:#111827;">Deva Chat Lite</h1>
+                <p id="auth-subtitle" style="font-size:12px;color:#6b7280;margin:0 0 20px;">Arkadaşlarının fotoğraf, reels ve hikayelerini görmek için giriş yap.</p>
+
+                <form id="auth-form" style="text-align:left;">
+                    <div id="fullname-field" class="hidden">
+                        <input type="text" id="auth-fullname" placeholder="Adı Soyadı" class="auth-input">
+                    </div>
+                    <div>
+                        <input type="text" id="auth-username" required placeholder="Kullanıcı adı (benzersiz)" class="auth-input">
+                    </div>
+                    <div>
+                        <input type="password" id="auth-password" required placeholder="Şifre" class="auth-input">
+                    </div>
+                    <div id="avatar-field" class="hidden" style="margin-bottom:10px;">
+                        <label style="display:block;font-size:11px;color:#6b7280;margin-bottom:4px;">Galeriden Profil Fotoğrafı Seç</label>
+                        <input type="file" id="auth-avatar" accept="image/*" style="font-size:12px;width:100%;">
+                    </div>
+                    <div id="auth-error" class="hidden" style="color:#dc2626;font-size:12px;text-align:center;margin-bottom:10px;font-weight:500;"></div>
+                    <button type="submit" id="auth-submit-btn" class="btn-primary">Giriş Yap</button>
+                </form>
+
+                <div style="margin-top:14px;padding-top:12px;border-top:1px solid #f3f4f6;">
+                    <button type="button" onclick="openForgotPasswordModal()" style="background:none;border:none;color:#00376b;font-size:12px;font-weight:500;cursor:pointer;">
+                        Şifreni mi unuttun?
+                    </button>
+                </div>
+
+                <div style="display:flex;align-items:center;margin:14px 0;">
+                    <div style="flex:1;border-top:1px solid #e5e7eb;"></div>
+                    <span style="padding:0 10px;font-size:11px;color:#9ca3af;font-weight:600;">YA DA</span>
+                    <div style="flex:1;border-top:1px solid #e5e7eb;"></div>
+                </div>
+
+                <p style="font-size:11px;color:#9ca3af;margin:0;">Deva Chat Lite • Kurucu: Enes Deva</p>
+            </div>
+
+            <div style="border:1px solid #e5e7eb;padding:16px;text-align:center;border-radius:4px;font-size:13px;">
+                <span id="auth-switch-text">Hesabın yok mu?</span>
+                <button type="button" id="auth-switch-btn" style="background:none;border:none;color:#0095f6;font-weight:600;cursor:pointer;margin-left:4px;">Kaydol</button>
+            </div>
+        </div>
+
+        <!-- MAIN APP SCREEN -->
+        <div id="main-screen" class="hidden">
+
+            <header id="main-header">
+                <h1 onclick="switchTab('feed')" class="brand-font header-title">Deva Chat Lite</h1>
+                <div class="header-actions">
+                    <button type="button" onclick="openCreateModal('post')" title="Yeni Paylaşım" class="icon-btn"><i class="fa-regular fa-square-plus"></i></button>
+                    <button type="button" onclick="switchTab('activity')" title="Bildirimler" class="icon-btn"><i class="fa-regular fa-heart"></i></button>
+                    <button type="button" onclick="switchTab('dm')" title="Mesajlar" class="icon-btn"><i class="fa-regular fa-paper-plane"></i></button>
+                </div>
+            </header>
+
+            <!-- TAB 1: FEED -->
+            <div id="tab-feed">
+                <div id="stories-container"></div>
+                <div id="feed-posts">
+                    <div style="padding:48px 16px;text-align:center;color:#9ca3af;font-size:13px;">Yükleniyor...</div>
+                </div>
+            </div>
+
+            <!-- TAB 2: REELS -->
+            <div id="tab-reels" class="hidden" style="background:#000;color:#fff;flex:1;">
+                <div id="reels-stream">
+                    <div style="padding:56px 16px;text-align:center;color:#9ca3af;font-size:13px;">Henüz Reels videosu yok.</div>
+                </div>
+            </div>
+
+            <!-- TAB 3: EXPLORE -->
+            <div id="tab-explore" class="hidden" style="flex:1;">
+                <div style="padding:10px 12px;position:sticky;top:48px;background:#fff;z-index:20;border-bottom:1px solid #f3f4f6;">
+                    <div style="position:relative;">
+                        <i class="fa-solid fa-magnifying-glass" style="position:absolute;left:12px;top:9px;color:#9ca3af;font-size:13px;"></i>
+                        <input type="text" id="explore-search-input" placeholder="Kullanıcı ara..." style="width:100%;background:#f3f4f6;border:none;padding:7px 14px 7px 34px;border-radius:8px;font-size:13px;outline:none;">
+                    </div>
+                </div>
+                <div id="explore-users-list" class="hidden" style="padding:0 12px;"></div>
+                <div id="explore-grid" class="grid-3"></div>
+            </div>
+
+            <!-- TAB 4: ACTIVITY -->
+            <div id="tab-activity" class="hidden" style="padding:16px;flex:1;">
+                <h2 style="font-size:18px;font-weight:700;margin:0 0 14px;">Hareketler</h2>
+                <div id="activity-list" style="font-size:13px;color:#4b5563;">
+                    <p style="color:#9ca3af;text-align:center;padding:32px 0;">Henüz yeni hareket yok.</p>
+                </div>
+            </div>
+
+            <!-- TAB 5: DM -->
+            <div id="tab-dm" class="hidden" style="flex:1;display:flex;flex-direction:column;background:#fff;">
+                <div id="dm-list-view" style="flex:1;">
+                    <div style="padding:12px 16px;border-bottom:1px solid #f3f4f6;display:flex;align-items:center;justify-content:space-between;">
+                        <span id="dm-current-user-header" style="font-weight:700;font-size:15px;">Mesajlar</span>
+                        <span style="font-size:11px;color:#9ca3af;">Sohbet başlat</span>
+                    </div>
+                    <div id="dm-users-list"></div>
+                </div>
+
+                <div id="dm-chat-view" class="hidden">
+                    <div style="padding:10px 12px;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between;background:#fff;">
+                        <div style="display:flex;align-items:center;gap:10px;">
+                            <button type="button" onclick="closeChat()" class="icon-btn" style="font-size:16px;"><i class="fa-solid fa-arrow-left"></i></button>
+                            <img id="chat-partner-avatar" src="" onerror="this.src=window.SAFE_AVATAR" style="width:32px;height:32px;border-radius:9999px;object-fit:cover;border:1px solid #e5e7eb;cursor:pointer;" onclick="openUserProfile(activeChatPartner)">
+                            <div>
+                                <div id="chat-partner-name" style="font-weight:600;font-size:13px;cursor:pointer;" onclick="openUserProfile(activeChatPartner)"></div>
+                                <div id="chat-partner-sub" style="font-size:11px;color:#9ca3af;"></div>
+                            </div>
+                        </div>
+                        <button type="button" onclick="toggleBlockUser(activeChatPartner)" style="background:none;border:none;color:#ef4444;font-size:12px;font-weight:600;cursor:pointer;">Engelle</button>
+                    </div>
+
+                    <div id="chat-messages-box">
+                        <div id="dm-top-profile-card" class="dm-top-card">
+                            <img id="dm-top-avatar" src="" onerror="this.src=window.SAFE_AVATAR" style="width:76px;height:76px;border-radius:9999px;object-fit:cover;border:1px solid #e5e7eb;margin-bottom:10px;">
+                            <div id="dm-top-fullname" style="font-weight:700;font-size:15px;color:#111827;"></div>
+                            <div id="dm-top-username" style="font-size:12px;color:#6b7280;margin-top:2px;"></div>
+                            <div id="dm-top-stats" style="font-size:11px;color:#9ca3af;margin-top:4px;"></div>
+                            <button type="button" onclick="openUserProfile(activeChatPartner)" class="btn-secondary" style="margin-top:10px;">Profili Görüntüle</button>
+                        </div>
+                        <div id="dm-messages-stream"></div>
+                    </div>
+
+                    <form id="chat-send-form" style="padding:10px;border-top:1px solid #f3f4f6;display:flex;align-items:center;gap:8px;background:#fff;">
+                        <input type="text" id="chat-message-input" placeholder="Mesaj..." autocomplete="off" style="flex:1;border:1px solid #d1d5db;border-radius:9999px;padding:8px 14px;font-size:13px;background:#f9fafb;outline:none;">
+                        <button type="submit" style="background:none;border:none;color:#0095f6;font-weight:600;font-size:13px;cursor:pointer;padding:0 6px;">Gönder</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- TAB 6: OWN PROFILE -->
+            <div id="tab-profile" class="hidden" style="flex:1;">
+                <div style="padding:12px 16px;border-bottom:1px solid #f3f4f6;display:flex;align-items:center;justify-content:space-between;">
+                    <div id="profile-top-username" style="font-weight:700;font-size:17px;"></div>
+                    <div style="display:flex;gap:14px;font-size:19px;">
+                        <button type="button" onclick="openCreateModal('post')" title="Yeni Paylaşım" class="icon-btn"><i class="fa-regular fa-square-plus"></i></button>
+                        <button type="button" onclick="openSettingsModal()" title="Ayarlar" class="icon-btn"><i class="fa-solid fa-bars"></i></button>
+                    </div>
+                </div>
+
+                <div class="profile-box">
+                    <div class="profile-top-row">
+                        <div style="position:relative;">
+                            <img id="profile-avatar-img" src="" onerror="this.src=window.SAFE_AVATAR" class="profile-avatar-lg">
+                            <label for="change-avatar-input" title="Profil Fotoğrafını Değiştir" style="position:absolute;bottom:0;right:0;width:24px;height:24px;border-radius:9999px;background:#0095f6;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,0.2);">
+                                <i class="fa-solid fa-camera"></i>
+                            </label>
+                            <input type="file" id="change-avatar-input" accept="image/*" class="hidden">
+                        </div>
+                        <div class="stats-row">
+                            <div>
+                                <div id="profile-posts-count" class="stat-num">0</div>
+                                <div class="stat-lbl">Paylaşım</div>
+                            </div>
+                            <div>
+                                <div id="profile-followers-count" class="stat-num">0</div>
+                                <div class="stat-lbl">Takipçi</div>
+                            </div>
+                            <div>
+                                <div id="profile-following-count" class="stat-num">0</div>
+                                <div class="stat-lbl">Takip</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div id="profile-fullname-display" style="font-weight:600;font-size:13px;"></div>
+                        <div id="profile-bio-display" style="font-size:12px;color:#4b5563;margin-top:2px;white-space:pre-line;"></div>
+                    </div>
+
+                    <div class="profile-btns">
+                        <button type="button" onclick="openEditProfileModal()" class="btn-secondary">Profili Düzenle</button>
+                        <button type="button" onclick="openSettingsModal()" class="btn-secondary">Ayarlar & Hizmetler</button>
+                    </div>
+                </div>
+
+                <div style="border-top:1px solid #e5e7eb;">
+                    <div style="text-align:center;padding:10px;border-bottom:1px solid #e5e7eb;font-size:15px;">
+                        <i class="fa-solid fa-table-cells"></i>
+                    </div>
+                    <div id="profile-posts-grid" class="grid-3"></div>
+                </div>
+            </div>
+
+            <!-- TAB 7: OTHER USER FULL PROFILE -->
+            <div id="tab-user-profile" class="hidden" style="flex:1;background:#fff;">
+                <div style="position:sticky;top:48px;z-index:20;background:#fff;padding:10px 14px;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between;">
+                    <div style="display:flex;align-items:center;gap:12px;">
+                        <button type="button" onclick="closeFullUserProfile()" class="icon-btn" style="font-size:16px;"><i class="fa-solid fa-arrow-left"></i></button>
+                        <span id="ext-profile-top-username" style="font-weight:700;font-size:15px;"></span>
+                    </div>
+                    <div style="position:relative;">
+                        <button type="button" onclick="toggleExtProfileMenu()" class="icon-btn" style="font-size:16px;"><i class="fa-solid fa-ellipsis-vertical"></i></button>
+                        <div id="ext-profile-dropdown" class="hidden" style="position:absolute;right:0;top:28px;width:170px;background:#fff;border:1px solid #e5e7eb;border-radius:8px;box-shadow:0 8px 20px rgba(0,0,0,0.12);z-index:30;padding:4px 0;font-size:12px;">
+                            <button type="button" id="ext-block-action-btn" style="width:100%;text-align:left;padding:9px 12px;background:none;border:none;color:#dc2626;font-weight:600;cursor:pointer;">
+                                <i class="fa-solid fa-ban"></i> <span>Kullanıcıyı Engelle</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="profile-box">
+                    <div class="profile-top-row">
+                        <img id="ext-profile-avatar" src="" onerror="this.src=window.SAFE_AVATAR" class="profile-avatar-lg">
+                        <div class="stats-row">
+                            <div>
+                                <div id="ext-profile-posts" class="stat-num">0</div>
+                                <div class="stat-lbl">Gönderi</div>
+                            </div>
+                            <div>
+                                <div id="ext-profile-followers" class="stat-num">0</div>
+                                <div class="stat-lbl">Takipçi</div>
+                            </div>
+                            <div>
+                                <div id="ext-profile-following" class="stat-num">0</div>
+                                <div class="stat-lbl">Takip</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div id="ext-profile-fullname" style="font-weight:600;font-size:13px;"></div>
+                        <div id="ext-profile-bio" style="font-size:12px;color:#4b5563;margin-top:2px;white-space:pre-line;"></div>
+                    </div>
+
+                    <div id="ext-profile-blocked-banner" class="hidden" style="background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:12px;text-align:center;margin-top:10px;">
+                        <p style="font-size:12px;color:#b91c1c;font-weight:600;margin:0 0 8px;">Bu kullanıcıyı engelledin.</p>
+                        <button type="button" id="ext-unblock-inline-btn" style="background:#dc2626;color:#fff;border:none;font-size:12px;font-weight:600;padding:6px 14px;border-radius:6px;cursor:pointer;">Engeli Kaldır</button>
+                    </div>
+
+                    <div id="ext-profile-they-blocked-banner" class="hidden" style="padding:40px 12px;text-align:center;color:#9ca3af;font-size:12px;border-top:1px solid #f3f4f6;margin-top:10px;">
+                        Bu kullanıcının gönderileri görüntülenemiyor.
+                    </div>
+
+                    <div id="ext-profile-actions" class="profile-btns">
+                        <button type="button" id="ext-follow-btn" class="btn-primary">Takip Et</button>
+                        <button type="button" id="ext-msg-btn" class="btn-secondary">Mesaj</button>
+                        <button type="button" id="ext-block-btn" class="btn-secondary" style="flex:0 0 auto;color:#dc2626;" title="Engelle"><i class="fa-solid fa-ban"></i></button>
+                    </div>
+                </div>
+
+                <div id="ext-profile-content-area" style="border-top:1px solid #e5e7eb;">
+                    <div style="display:flex;border-bottom:1px solid #e5e7eb;font-size:14px;">
+                        <button type="button" id="ext-subtab-all" onclick="setExtProfileFilter('all')" style="flex:1;padding:10px;background:none;border:none;border-bottom:2px solid #111827;font-weight:600;cursor:pointer;"><i class="fa-solid fa-table-cells"></i></button>
+                        <button type="button" id="ext-subtab-reels" onclick="setExtProfileFilter('reels')" style="flex:1;padding:10px;background:none;border:none;color:#9ca3af;cursor:pointer;"><i class="fa-solid fa-clapperboard"></i></button>
+                    </div>
+                    <div id="ext-profile-grid" class="grid-3"></div>
+                </div>
+            </div>
+
+            <!-- BOTTOM NAV -->
+            <nav id="bottom-nav">
+                <button type="button" onclick="switchTab('feed')" id="nav-feed" class="icon-btn nav-active" title="Ana Sayfa"><i class="fa-solid fa-house"></i></button>
+                <button type="button" onclick="switchTab('reels')" id="nav-reels" class="icon-btn nav-inactive" title="Reels"><i class="fa-solid fa-clapperboard"></i></button>
+                <button type="button" onclick="switchTab('explore')" id="nav-explore" class="icon-btn nav-inactive" title="Keşfet"><i class="fa-solid fa-magnifying-glass"></i></button>
+                <button type="button" onclick="switchTab('dm')" id="nav-dm" class="icon-btn nav-inactive" title="Mesajlar"><i class="fa-regular fa-paper-plane"></i></button>
+                <button type="button" onclick="switchTab('profile')" id="nav-profile" class="icon-btn" title="Profil">
+                    <img id="nav-profile-pic" src="" onerror="this.src=window.SAFE_AVATAR" style="width:24px;height:24px;border-radius:9999px;object-fit:cover;border:1px solid #d1d5db;display:block;">
+                </button>
+            </nav>
+        </div>
+
+        <!-- POST DETAIL MODAL -->
+        <div id="post-detail-modal" class="modal-backdrop hidden">
+            <div class="modal-card">
+                <div class="modal-head">
+                    <span>Paylaşım Detayı</span>
+                    <button type="button" onclick="closePostDetailModal()" class="icon-btn"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div id="post-detail-body" style="overflow-y:auto;"></div>
+            </div>
+        </div>
+
+        <!-- FORGOT PASSWORD MODAL -->
+        <div id="forgot-password-modal" class="modal-backdrop hidden">
+            <div class="modal-card" style="max-width:380px;">
+                <div class="modal-head">
+                    <span>Şifremi Unuttum</span>
+                    <button type="button" onclick="document.getElementById('forgot-password-modal').classList.add('hidden')" class="icon-btn"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="modal-body">
+                    <p style="font-size:12px;color:#4b5563;margin:0 0 12px;line-height:1.5;">
+                        Şifreni sıfırlamak veya öğrenmek için kullanıcı adınla birlikte WhatsApp üzerinden doğrudan <b>0551 832 98 61</b> numaralı destek hattına yazabilirsin.
+                    </p>
+                    <input type="text" id="forgot-username-input" placeholder="Kullanıcı adını yaz..." class="auth-input">
+                    <button type="button" onclick="sendForgotPasswordWhatsApp()" style="width:100%;background:#16a34a;color:#fff;border:none;font-weight:600;padding:10px;border-radius:8px;font-size:12px;cursor:pointer;">
+                        <i class="fa-brands fa-whatsapp"></i> WhatsApp ile 0551 832 98 61'e Yaz
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- CREATE MODAL -->
+        <div id="create-modal" class="modal-backdrop hidden">
+            <div class="modal-card">
+                <div class="modal-head">
+                    <button type="button" onclick="closeCreateModal()" style="background:none;border:none;color:#6b7280;font-size:13px;cursor:pointer;">İptal</button>
+                    <div style="display:flex;gap:12px;font-size:12px;font-weight:600;">
+                        <button type="button" id="mode-post-btn" onclick="setCreateMode('post')" style="background:none;border:none;color:#0095f6;border-bottom:2px solid #0095f6;padding-bottom:3px;cursor:pointer;">Gönderi</button>
+                        <button type="button" id="mode-reel-btn" onclick="setCreateMode('reel')" style="background:none;border:none;color:#9ca3af;padding-bottom:3px;cursor:pointer;">Reels Video</button>
+                        <button type="button" id="mode-story-btn" onclick="setCreateMode('story')" style="background:none;border:none;color:#9ca3af;padding-bottom:3px;cursor:pointer;">Hikaye</button>
+                    </div>
+                    <button type="button" id="publish-content-btn" onclick="publishContent()" style="background:none;border:none;color:#0095f6;font-weight:700;font-size:13px;cursor:pointer;">Paylaş</button>
+                </div>
+                <div class="modal-body">
+                    <div onclick="document.getElementById('create-file-input').click()" style="border:2px dashed #d1d5db;border-radius:8px;padding:16px;text-align:center;cursor:pointer;margin-bottom:12px;">
+                        <img id="create-preview-img" class="hidden" style="max-height:240px;max-width:100%;margin:0 auto 8px;border-radius:6px;object-fit:contain;">
+                        <video id="create-preview-video" class="hidden" style="max-height:240px;max-width:100%;margin:0 auto 8px;border-radius:6px;" controls></video>
+                        <div id="create-upload-placeholder">
+                            <i class="fa-solid fa-photo-film" style="font-size:30px;color:#9ca3af;margin-bottom:8px;"></i>
+                            <p id="create-upload-hint" style="font-size:12px;color:#4b5563;margin:0;font-weight:500;">Galeriden fotoğraf veya video seçmek için dokun</p>
+                        </div>
+                        <input type="file" id="create-file-input" accept="image/*,video/*" class="hidden">
+                    </div>
+                    <textarea id="create-caption-input" rows="3" placeholder="Açıklama yaz..." style="width:100%;border:1px solid #e5e7eb;border-radius:8px;padding:10px;font-size:13px;outline:none;resize:vertical;"></textarea>
+                    <div id="create-status" class="hidden" style="text-align:center;font-size:12px;color:#2563eb;font-weight:500;margin-top:8px;">Galeriden yükleniyor, lütfen bekleyin...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- STORY VIEWER MODAL -->
+        <div id="story-viewer-modal" class="hidden" style="position:fixed;inset:0;background:#000;z-index:100;display:flex;flex-direction:column;justify-content:space-between;">
+            <div style="padding:12px;background:linear-gradient(to bottom,rgba(0,0,0,0.75),transparent);z-index:10;">
+                <div style="width:100%;background:rgba(255,255,255,0.3);height:2px;border-radius:9999px;overflow:hidden;margin-bottom:10px;">
+                    <div id="story-progress-bar" style="background:#fff;height:100%;width:0%;transition:width 0.1s linear;"></div>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;color:#fff;">
+                    <div style="display:flex;align-items:center;gap:10px;">
+                        <img id="story-viewer-avatar" src="" onerror="this.src=window.SAFE_AVATAR" style="width:32px;height:32px;border-radius:9999px;object-fit:cover;border:1px solid #fff;">
+                        <div>
+                            <div id="story-viewer-username" style="font-size:12px;font-weight:600;"></div>
+                            <div id="story-viewer-time" style="font-size:10px;color:#d1d5db;"></div>
+                        </div>
+                    </div>
+                    <button type="button" onclick="closeStoryViewer()" class="icon-btn" style="color:#fff;font-size:20px;"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+            </div>
+            <div onclick="closeStoryViewer()" style="flex:1;display:flex;align-items:center;justify-content:center;position:relative;">
+                <img id="story-viewer-img" src="" class="hidden" style="max-height:100%;max-width:100%;object-fit:contain;">
+                <video id="story-viewer-video" src="" class="hidden" style="max-height:100%;max-width:100%;object-fit:contain;" autoplay playsinline></video>
+                <p id="story-viewer-caption" class="hidden" style="position:absolute;bottom:28px;left:16px;right:16px;text-align:center;color:#fff;font-size:13px;background:rgba(0,0,0,0.55);padding:6px 12px;border-radius:8px;"></p>
+            </div>
+        </div>
+
+        <!-- COMMENTS MODAL -->
+        <div id="comments-modal" class="modal-backdrop hidden">
+            <div class="modal-card" style="height:70vh;">
+                <div class="modal-head">
+                    <span>Yorumlar</span>
+                    <button type="button" onclick="closeCommentsModal()" class="icon-btn"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div id="comments-list" style="flex:1;overflow-y:auto;padding:14px;font-size:13px;"></div>
+                <form id="comment-add-form" style="padding:10px 12px;border-top:1px solid #e5e7eb;display:flex;align-items:center;gap:8px;">
+                    <input type="text" id="comment-input" placeholder="Yorum ekle..." required style="flex:1;border:1px solid #e5e7eb;border-radius:9999px;padding:8px 14px;font-size:13px;outline:none;">
+                    <button type="submit" style="background:none;border:none;color:#0095f6;font-weight:600;font-size:13px;cursor:pointer;">Paylaş</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- EDIT PROFILE MODAL -->
+        <div id="edit-profile-modal" class="modal-backdrop hidden">
+            <div class="modal-card" style="max-width:380px;">
+                <div class="modal-head">
+                    <span>Profili Düzenle</span>
+                    <button type="button" onclick="document.getElementById('edit-profile-modal').classList.add('hidden')" class="icon-btn"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="modal-body">
+                    <label style="font-size:12px;color:#6b7280;font-weight:500;">Adı Soyadı</label>
+                    <input type="text" id="edit-fullname" class="auth-input" style="margin-top:4px;background:#fff;">
+                    <label style="font-size:12px;color:#6b7280;font-weight:500;">Biyografi</label>
+                    <textarea id="edit-bio" rows="3" style="width:100%;border:1px solid #d1d5db;border-radius:4px;padding:8px;font-size:13px;margin:4px 0 12px;outline:none;"></textarea>
+                    <button type="button" onclick="saveProfileDetails()" class="btn-primary">Kaydet</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SETTINGS MODAL -->
+        <div id="settings-modal" class="modal-backdrop hidden">
+            <div class="modal-card" style="max-width:400px;">
+                <div class="modal-head">
+                    <span>Ayarlar</span>
+                    <button type="button" onclick="document.getElementById('settings-modal').classList.add('hidden')" class="icon-btn"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="modal-body" style="font-size:13px;">
+                    <div style="padding:12px;background:#eef2ff;border:1px solid #e0e7ff;border-radius:8px;display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+                        <div>
+                            <div style="font-weight:600;color:#1e1b4b;font-size:12px;">Ana Ekrana Ekle</div>
+                            <div style="font-size:11px;color:#3730a3;">Uygulamayı telefon ekranına sabitle</div>
+                        </div>
+                        <button type="button" onclick="acceptInstallApp()" style="background:#4f46e5;color:#fff;border:none;font-size:12px;font-weight:600;padding:6px 12px;border-radius:6px;cursor:pointer;">Ekle</button>
+                    </div>
+
+                    <div style="padding:12px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;margin-bottom:10px;">
+                        <div style="font-weight:600;font-size:12px;margin-bottom:8px;"><i class="fa-solid fa-ban" style="color:#ef4444;"></i> Engellenen Hesaplar</div>
+                        <div id="blocked-users-settings-list" style="font-size:12px;"><p style="color:#9ca3af;margin:0;">Engellenen kullanıcı yok.</p></div>
+                    </div>
+
+                    <div style="padding:12px;background:#eff6ff;border:1px solid #dbeafe;border-radius:8px;margin-bottom:10px;">
+                        <div style="font-weight:600;color:#1e3a8a;margin-bottom:4px;"><i class="fa-solid fa-circle-check" style="color:#0095f6;"></i> Mavi Tik (Doğrulanmış Hesap)</div>
+                        <p style="font-size:12px;color:#1e40af;margin:0 0 8px;">Hesabınıza mavi tik almak için 0551 832 98 61 hattına ulaşın.</p>
+                        <a href="tel:05518329861" style="display:inline-block;background:#0095f6;color:#fff;text-decoration:none;font-size:12px;font-weight:600;padding:6px 10px;border-radius:6px;"><i class="fa-solid fa-phone"></i> 0551 832 98 61</a>
+                        <a href="https://wa.me/905518329861?text=Merhaba,%20Deva%20Chat%20Lite%20hesab%C4%B1m%20i%C3%A7in%20Mavi%20Tik%20almak%20istiyorum." target="_blank" style="display:inline-block;background:#16a34a;color:#fff;text-decoration:none;font-size:12px;font-weight:600;padding:6px 10px;border-radius:6px;margin-left:4px;"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
+                    </div>
+
+                    <div style="padding:12px;background:#fffbeb;border:1px solid #fef3c7;border-radius:8px;margin-bottom:10px;">
+                        <div style="font-weight:600;color:#78350f;margin-bottom:4px;"><i class="fa-solid fa-bullhorn" style="color:#d97706;"></i> Sponsorluk & Gönderi / Reels Öne Çıkarma</div>
+                        <p style="font-size:12px;color:#92400e;margin:0 0 8px;">Paylaşımlarınıza sponsorluk vermek ve öne çıkarmak için 0551 832 98 61 numarasından ulaşın.</p>
+                        <a href="tel:05518329861" style="display:inline-block;background:#d97706;color:#fff;text-decoration:none;font-size:12px;font-weight:600;padding:6px 10px;border-radius:6px;"><i class="fa-solid fa-phone"></i> 0551 832 98 61</a>
+                        <a href="https://wa.me/905518329861?text=Merhaba,%20Deva%20Chat%20Lite%20payla%C5%9F%C4%B1m%C4%B1ma%20sponsorluk%20ve%20reklam%20vermek%20istiyorum." target="_blank" style="display:inline-block;background:#16a34a;color:#fff;text-decoration:none;font-size:12px;font-weight:600;padding:6px 10px;border-radius:6px;margin-left:4px;"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
+                    </div>
+
+                    <div style="padding:12px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;text-align:center;margin-bottom:12px;">
+                        <p style="font-size:11px;color:#6b7280;margin:0;">Platform Kurucusu</p>
+                        <p style="font-weight:700;color:#111827;font-size:13px;margin:2px 0;">Enes Deva</p>
+                        <p style="font-size:11px;color:#9ca3af;margin:0;">Deva Chat Lite © 2026</p>
+                    </div>
+
+                    <button type="button" onclick="logoutUser()" style="width:100%;padding:10px;background:#fff;color:#dc2626;font-weight:600;border:1px solid #fecaca;border-radius:8px;cursor:pointer;">Çıkış Yap</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ADMIN PANEL (#deva) -->
+        <div id="admin-panel" class="hidden">
+            <div id="admin-lock-screen" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;">
+                <div style="background:#111827;padding:24px;border-radius:12px;width:100%;max-width:360px;border:1px solid #1f2937;text-align:center;">
+                    <i class="fa-solid fa-shield-halved" style="font-size:28px;color:#0095f6;margin-bottom:10px;"></i>
+                    <h2 style="font-size:18px;font-weight:700;margin:0 0 4px;">Deva Chat Lite Yönetim</h2>
+                    <p style="font-size:12px;color:#9ca3af;margin:0 0 14px;">Devam etmek için yönetici şifresini girin</p>
+                    <input type="password" id="admin-pass-input" placeholder="Yönetici Şifresi" class="admin-input" style="margin-bottom:10px;">
+                    <div id="admin-pass-error" class="hidden" style="color:#f87171;font-size:12px;margin-bottom:8px;">Hatalı şifre!</div>
+                    <div style="display:flex;gap:8px;">
+                        <button type="button" onclick="exitAdminPanel()" style="flex:1;background:#1f2937;color:#fff;border:none;padding:9px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;">Siteye Dön</button>
+                        <button type="button" onclick="verifyAdminPass()" style="flex:1;background:#0095f6;color:#fff;border:none;padding:9px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;">Giriş Yap</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="admin-dashboard" class="hidden" style="max-width:680px;margin:0 auto;padding:16px 16px 80px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #1f2937;padding-bottom:12px;margin-bottom:18px;position:sticky;top:0;background:#030712;z-index:10;">
+                    <div>
+                        <h1 style="font-size:20px;font-weight:700;margin:0;"><span style="color:#0095f6;">#deva</span> Yönetim Paneli</h1>
+                        <p style="font-size:11px;color:#9ca3af;margin:2px 0 0;">Kurucu: Enes Deva • Takipçi Sayısı, Yasaklama, Biyografi, Şifre & Mavi Tik</p>
+                    </div>
+                    <button type="button" onclick="exitAdminPanel()" style="background:#dc2626;color:#fff;border:none;font-size:12px;font-weight:600;padding:8px 12px;border-radius:8px;cursor:pointer;">Kapat</button>
+                </div>
+
+                <div class="admin-box">
+                    <h2 style="font-size:13px;font-weight:700;color:#60a5fa;margin:0 0 10px;"><i class="fa-solid fa-users-gear"></i> Kullanıcı Yönetimi</h2>
+                    <input type="text" id="admin-user-search" placeholder="Kullanıcı adı ara..." class="admin-input" style="margin-bottom:10px;">
+                    <div id="admin-users-list" style="max-height:440px;overflow-y:auto;"></div>
+                </div>
+
+                <div class="admin-box">
+                    <h2 style="font-size:13px;font-weight:700;color:#fbbf24;margin:0 0 6px;"><i class="fa-solid fa-sliders"></i> Gönderi, Fotoğraf & Reels Düzenleme Paneli</h2>
+                    <p style="font-size:11px;color:#9ca3af;margin:0 0 10px;">Kullanıcı adına göre filtreleyin; beğenileri, açıklamaları, gün süreli sponsorluğu veya gönderiyi düzenleyin.</p>
+                    <div style="display:flex;gap:8px;margin-bottom:12px;">
+                        <input type="text" id="admin-post-user-filter" placeholder="Kullanıcı adına göre filtrele..." class="admin-input" style="flex:1;">
+                        <select id="admin-post-type-filter" class="admin-input" style="width:160px;">
+                            <option value="all">Tümü (Foto + Reels)</option>
+                            <option value="post">Sadece Gönderi / Foto</option>
+                            <option value="reel">Sadece Reels Video</option>
+                        </select>
+                    </div>
+                    <div id="admin-posts-list" style="max-height:560px;overflow-y:auto;"></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import {
+            getFirestore, collection, doc, setDoc, getDoc, addDoc, updateDoc, deleteDoc,
+            query, orderBy, onSnapshot, arrayUnion, arrayRemove
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDHMlmtGrOxM0KxIF47NaZKVXrEe0An5OA",
+            authDomain: "deva-chat-lite.firebaseapp.com",
+            projectId: "deva-chat-lite",
+            storageBucket: "deva-chat-lite.firebasestorage.app",
+            messagingSenderId: "17879577722",
+            appId: "1:17879577722:web:1d5d3c60b757a9c4c5f7c3"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const IMGBB_API_KEY = "4b0a1571fdb31891fefe6a3e3ed3ff98";
+
+        const SAFE_AVATAR = "data:image/svg+xml;utf8," + encodeURIComponent(
+            `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" fill="#eef2f6"/><circle cx="60" cy="46" r="22" fill="#94a3b8"/><path d="M22 108c2-21 17-34 38-34s36 13 38 34" fill="#94a3b8"/></svg>`
+        );
+        window.SAFE_AVATAR = SAFE_AVATAR;
+        const SUPPORT_WHATSAPP = "905518329861";
+
+        let currentUser = null;
+        let allUsersMap = {};
+        let allPosts = [];
+        let allStories = [];
+        let isRegisterMode = false;
+        let createMode = 'post';
+        let activeCommentPostId = null;
+        let activeChatPartner = null;
+        let chatUnsubscribe = null;
+        let storyTimer = null;
+        let viewingExtUsername = null;
+        let extProfileFilter = 'all';
+        let activeDetailPostId = null;
+        let deferredInstallPrompt = null;
+
+        const badgeHTML = `<span class="verified-badge" title="Doğrulanmış Hesap"><i class="fa-solid fa-circle-check" style="font-size:12px;"></i></span>`;
+
+        function getValidAvatar(url) {
+            if (!url || typeof url !== "string") return SAFE_AVATAR;
+            const lower = url.toLowerCase();
+            if (lower.includes("flaticon.com") || lower.includes("ibb.co") || lower.includes("imgbb.com")) {
+                return SAFE_AVATAR;
+            }
+            return url;
+        }
+
+        document.addEventListener("error", (e) => {
+            if (e.target && e.target.tagName === "IMG") {
+                if (e.target.src !== SAFE_AVATAR) {
+                    e.target.src = SAFE_AVATAR;
+                }
+            }
+        }, true);
+
+        let errorToastTimer = null;
+        function showInAppError(message) {
+            const toast = document.getElementById("in-app-error-toast");
+            const txt = document.getElementById("in-app-error-text");
+            txt.textContent = message || "Deva Chat Lite içinde bir işlem tamamlanamadı.";
+            toast.classList.remove("hidden");
+            clearTimeout(errorToastTimer);
+            errorToastTimer = setTimeout(() => {
+                toast.classList.add("hidden");
+            }, 4000);
+        }
+        window.hideInAppError = () => {
+            document.getElementById("in-app-error-toast").classList.add("hidden");
+        };
+
+        window.addEventListener("beforeinstallprompt", (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            try {
+                if (!localStorage.getItem("deva_install_dismissed")) {
+                    document.getElementById("install-prompt-banner").classList.remove("hidden");
+                }
+            } catch (_) {}
+        });
+
+        window.acceptInstallApp = async () => {
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+                const choice = await deferredInstallPrompt.userChoice;
+                deferredInstallPrompt = null;
+                document.getElementById("install-prompt-banner").classList.add("hidden");
+                if (choice.outcome === "accepted") {
+                    try { localStorage.setItem("deva_install_dismissed", "1"); } catch (_) {}
+                }
+            } else {
+                showInAppError("Ana ekrana eklemek için tarayıcı menüsünden 'Ana Ekrana Ekle' seçeneğini kullanabilirsiniz.");
+            }
+        };
+
+        window.dismissInstallBanner = () => {
+            try { localStorage.setItem("deva_install_dismissed", "1"); } catch (_) {}
+            document.getElementById("install-prompt-banner").classList.add("hidden");
+        };
+
+        function getFollowerCount(userObj) {
+            if (!userObj) return 0;
+            const realCount = (userObj.followers || []).length;
+            const boost = parseInt(userObj.followerBoost || 0, 10) || 0;
+            return Math.max(0, realCount + boost);
+        }
+
+        function isBlockedRelationship(targetUsername) {
+            if (!currentUser || !targetUsername) return false;
+            const myBlocked = currentUser.blockedUsers || [];
+            const targetUser = allUsersMap[targetUsername];
+            const theirBlocked = (targetUser && targetUser.blockedUsers) ? targetUser.blockedUsers : [];
+            return myBlocked.includes(targetUsername) || theirBlocked.includes(currentUser.username);
+        }
+
+        function compressImageToDataURL(file, maxSize = 600, quality = 0.82) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    img.onload = () => {
+                        let w = img.width;
+                        let h = img.height;
+                        if (w > maxSize || h > maxSize) {
+                            if (w > h) {
+                                h = Math.round((h * maxSize) / w);
+                                w = maxSize;
+                            } else {
+                                w = Math.round((w * maxSize) / h);
+                                h = maxSize;
+                            }
+                        }
+                        const canvas = document.createElement("canvas");
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext("2d");
+                        ctx.drawImage(img, 0, 0, w, h);
+                        resolve(canvas.toDataURL("image/jpeg", quality));
+                    };
+                    img.onerror = () => reject(new Error("Görsel işlenemedi."));
+                    img.src = e.target.result;
+                };
+                reader.onerror = () => reject(new Error("Dosya okunamadı."));
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function uploadMediaFile(file, isAvatar = false) {
+            if (isAvatar && file.type.startsWith("image/")) {
+                return await compressImageToDataURL(file, 360, 0.85);
+            }
+            if (file.type.startsWith("image/")) {
+                try {
+                    const formData = new FormData();
+                    formData.append("image", file);
+                    const res = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, {
+                        method: "POST",
+                        body: formData
+                    });
+                    const data = await res.json();
+                    const directUrl = data?.data?.display_url || data?.data?.image?.url || data?.data?.url;
+                    if (data.success && directUrl && /\.(jpg|jpeg|png|gif|webp)$/i.test(directUrl)) {
+                        return directUrl;
+                    }
+                } catch (_) {}
+                return await compressImageToDataURL(file, 900, 0.82);
+            }
+            return new Promise((resolve, reject) => {
+                if (file.size > 4 * 1024 * 1024) {
+                    reject(new Error("Video boyutu çok büyük. Lütfen 4 MB altında kısa bir video seçin."));
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = () => reject(new Error("Seçilen video okunamadı."));
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function checkHashRoute() {
+            if (window.location.hash === "#deva") {
+                document.getElementById("admin-panel").classList.remove("hidden");
+            } else {
+                document.getElementById("admin-panel").classList.add("hidden");
+            }
+        }
+        window.addEventListener("hashchange", checkHashRoute);
+        checkHashRoute();
+
+        window.exitAdminPanel = () => {
+            history.replaceState(null, null, window.location.pathname);
+            document.getElementById("admin-panel").classList.add("hidden");
+        };
+
+        window.verifyAdminPass = () => {
+            const pass = document.getElementById("admin-pass-input").value;
+            if (pass === "45097202470") {
+                document.getElementById("admin-lock-screen").classList.add("hidden");
+                document.getElementById("admin-dashboard").classList.remove("hidden");
+                renderAdminDashboard();
+            } else {
+                document.getElementById("admin-pass-error").classList.remove("hidden");
+            }
+        };
+
+        window.openForgotPasswordModal = () => {
+            const currentInput = document.getElementById("auth-username").value.trim();
+            if (currentInput) document.getElementById("forgot-username-input").value = currentInput;
+            document.getElementById("forgot-password-modal").classList.remove("hidden");
+        };
+
+        window.sendForgotPasswordWhatsApp = () => {
+            const uname = document.getElementById("forgot-username-input").value.trim() || "belirtilmedi";
+            const msg = encodeURIComponent(`Merhaba, Deva Chat Lite hesabımda şifremi unuttum. Kullanıcı adım: ${uname}`);
+            window.open(`https://wa.me/${SUPPORT_WHATSAPP}?text=${msg}`, "_blank");
+        };
+
+        async function initApp() {
+            let savedUsername = null;
+            try {
+                savedUsername = localStorage.getItem("deva_chat_user");
+            } catch (_) {}
+
+            if (savedUsername) {
+                try {
+                    const userDoc = await getDoc(doc(db, "users", savedUsername));
+                    if (userDoc.exists()) {
+                        const uData = userDoc.data();
+                        if (uData.banned) {
+                            try { localStorage.removeItem("deva_chat_user"); } catch (_) {}
+                            document.getElementById("auth-screen").classList.remove("hidden");
+                            const errEl = document.getElementById("auth-error");
+                            errEl.textContent = "Hesabınız yönetici tarafından yasaklanmıştır.";
+                            errEl.classList.remove("hidden");
+                            return;
+                        }
+                        currentUser = uData;
+                        startMainApp();
+                        return;
+                    }
+                } catch (_) {
+                    // Firestore okuma engelliyse giriş ekranını aç
+                }
+            }
+            document.getElementById("auth-screen").classList.remove("hidden");
+        }
+
+        document.getElementById("auth-switch-btn").addEventListener("click", () => {
+            isRegisterMode = !isRegisterMode;
+            document.getElementById("auth-error").classList.add("hidden");
+            if (isRegisterMode) {
+                document.getElementById("fullname-field").classList.remove("hidden");
+                document.getElementById("avatar-field").classList.remove("hidden");
+                document.getElementById("auth-submit-btn").textContent = "Kaydol";
+                document.getElementById("auth-switch-text").textContent = "Hesabın var mı?";
+                document.getElementById("auth-switch-btn").textContent = "Giriş Yap";
+            } else {
+                document.getElementById("fullname-field").classList.add("hidden");
+                document.getElementById("avatar-field").classList.add("hidden");
+                document.getElementById("auth-submit-btn").textContent = "Giriş Yap";
+                document.getElementById("auth-switch-text").textContent = "Hesabın yok mu?";
+                document.getElementById("auth-switch-btn").textContent = "Kaydol";
+            }
+        });
+
+        document.getElementById("auth-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const rawUsername = document.getElementById("auth-username").value.trim().toLowerCase().replace(/[^a-z0-9._]/g, "");
+            const password = document.getElementById("auth-password").value;
+            const errorEl = document.getElementById("auth-error");
+            const btn = document.getElementById("auth-submit-btn");
+
+            if (!rawUsername) {
+                errorEl.textContent = "Geçerli bir kullanıcı adı girin (harf, rakam, nokta, alt çizgi).";
+                errorEl.classList.remove("hidden");
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = "İşleniyor...";
+            errorEl.classList.add("hidden");
+
+            try {
+                const userRef = doc(db, "users", rawUsername);
+                const userSnap = await getDoc(userRef);
+
+                if (isRegisterMode) {
+                    if (userSnap.exists()) {
+                        errorEl.textContent = "Bu kullanıcı adı zaten alınmış! Başka bir kullanıcı adı seçin.";
+                        errorEl.classList.remove("hidden");
+                        return;
+                    }
+                    const fullName = document.getElementById("auth-fullname").value.trim() || rawUsername;
+                    const avatarFile = document.getElementById("auth-avatar").files[0];
+                    let avatarUrl = SAFE_AVATAR;
+                    if (avatarFile) avatarUrl = await uploadMediaFile(avatarFile, true);
+
+                    const newUser = {
+                        username: rawUsername,
+                        fullName: fullName,
+                        password: password,
+                        avatar: avatarUrl,
+                        bio: "Deva Chat Lite kullanıcısı",
+                        verified: false,
+                        banned: false,
+                        blockedUsers: [],
+                        followers: [],
+                        followerBoost: 0,
+                        following: [],
+                        createdAt: Date.now()
+                    };
+                    await setDoc(userRef, newUser);
+                    currentUser = newUser;
+                    try { localStorage.setItem("deva_chat_user", rawUsername); } catch (_) {}
+                    startMainApp();
+                } else {
+                    if (!userSnap.exists()) {
+                        errorEl.textContent = "Böyle bir kullanıcı bulunamadı.";
+                        errorEl.classList.remove("hidden");
+                        return;
+                    }
+                    const userData = userSnap.data();
+                    if (userData.banned) {
+                        errorEl.textContent = "Bu hesap yönetici tarafından yasaklanmıştır!";
+                        errorEl.classList.remove("hidden");
+                        return;
+                    }
+                    if (userData.password !== password) {
+                        errorEl.textContent = "Şifre hatalı! Unuttuysan 'Şifreni mi unuttun?' butonuna tıkla.";
+                        errorEl.classList.remove("hidden");
+                        return;
+                    }
+                    currentUser = userData;
+                    try { localStorage.setItem("deva_chat_user", rawUsername); } catch (_) {}
+                    startMainApp();
+                }
+            } catch (err) {
+                errorEl.textContent = err.message || "Giriş işlemi sırasında hata oluştu.";
+                errorEl.classList.remove("hidden");
+                showInAppError("Hesap işlemi tamamlanamadı. Lütfen tekrar deneyin.");
+            } finally {
+                btn.disabled = false;
+                btn.textContent = isRegisterMode ? "Kaydol" : "Giriş Yap";
+            }
+        });
+
+        window.logoutUser = () => {
+            try { localStorage.removeItem("deva_chat_user"); } catch (_) {}
+            location.reload();
+        };
+
+        function startMainApp() {
+            document.getElementById("auth-screen").classList.add("hidden");
+            document.getElementById("main-screen").classList.remove("hidden");
+            updateCurrentUserUI();
+
+            onSnapshot(collection(db, "users"), (snapshot) => {
+                allUsersMap = {};
+                snapshot.forEach(docSnap => {
+                    allUsersMap[docSnap.id] = docSnap.data();
+                });
+
+                if (allUsersMap[currentUser.username]) {
+                    currentUser = allUsersMap[currentUser.username];
+                    if (currentUser.banned) {
+                        showInAppError("Hesabınız yönetici tarafından yasaklandı.");
+                        setTimeout(logoutUser, 1200);
+                        return;
+                    }
+                }
+
+                updateCurrentUserUI();
+                renderBlockedUsersInSettings();
+                renderStories();
+                renderPosts();
+                renderReels();
+                renderExploreGrid();
+                renderDMUsers();
+                if (activeChatPartner) updateDMTopProfileCard(activeChatPartner);
+                if (viewingExtUsername) renderFullUserProfile();
+                if (!document.getElementById("admin-dashboard").classList.contains("hidden")) {
+                    renderAdminDashboard();
+                }
+            }, () => {
+                showInAppError("Kullanıcı bilgileri güncellenirken hata oluştu.");
+            });
+
+            onSnapshot(query(collection(db, "posts"), orderBy("createdAt", "desc")), (snapshot) => {
+                allPosts = [];
+                snapshot.forEach(docSnap => {
+                    allPosts.push({ id: docSnap.id, ...docSnap.data() });
+                });
+                renderPosts();
+                renderReels();
+                renderExploreGrid();
+                renderProfilePosts();
+                if (viewingExtUsername) renderFullUserProfile();
+                if (!document.getElementById("admin-dashboard").classList.contains("hidden")) {
+                    renderAdminDashboard();
+                }
+            }, () => {
+                showInAppError("Paylaşımlar yüklenirken hata oluştu.");
+            });
+
+            onSnapshot(query(collection(db, "stories"), orderBy("createdAt", "desc")), (snapshot) => {
+                const oneDayAgo = Date.now() - 24 * 60 * 60 * 1000;
+                allStories = [];
+                snapshot.forEach(docSnap => {
+                    const data = docSnap.data();
+                    if (data.createdAt > oneDayAgo) {
+                        allStories.push({ id: docSnap.id, ...data });
+                    }
+                });
+                renderStories();
+            });
+        }
+
+        function updateCurrentUserUI() {
+            const avatar = getValidAvatar(currentUser.avatar);
+            document.getElementById("nav-profile-pic").src = avatar;
+            document.getElementById("profile-avatar-img").src = avatar;
+            document.getElementById("profile-top-username").innerHTML = `${currentUser.username}${currentUser.verified ? badgeHTML : ''}`;
+            document.getElementById("profile-fullname-display").textContent = currentUser.fullName || currentUser.username;
+            document.getElementById("profile-bio-display").textContent = currentUser.bio || "";
+            document.getElementById("profile-followers-count").textContent = getFollowerCount(currentUser);
+            document.getElementById("profile-following-count").textContent = (currentUser.following || []).length;
+            document.getElementById("dm-current-user-header").textContent = currentUser.username;
+        }
+
+        window.switchTab = (tabName) => {
+            ['feed', 'reels', 'explore', 'activity', 'dm', 'profile', 'user-profile'].forEach(t => {
+                document.getElementById(`tab-${t}`).classList.add("hidden");
+                const navBtn = document.getElementById(`nav-${t}`);
+                if (navBtn && t !== 'profile') {
+                    navBtn.classList.remove("nav-active");
+                    navBtn.classList.add("nav-inactive");
+                }
+            });
+            document.getElementById(`tab-${tabName}`).classList.remove("hidden");
+            const activeNav = document.getElementById(`nav-${tabName}`);
+            if (activeNav && tabName !== 'profile') {
+                activeNav.classList.remove("nav-inactive");
+                activeNav.classList.add("nav-active");
+            }
+            if (tabName === 'profile') {
+                updateCurrentUserUI();
+                renderProfilePosts();
+            }
+            if (tabName === 'activity') renderActivity();
+            if (tabName === 'reels') renderReels();
+        };
+
+        function getLikeCount(post) {
+            const base = (post.likes || []).length;
+            const boost = parseInt(post.likeBoost || 0, 10) || 0;
+            return Math.max(0, base + boost);
+        }
+
+        function renderStories() {
+            const container = document.getElementById("stories-container");
+            const myStory = allStories.find(s => s.username === currentUser.username);
+
+            let html = `
+                <div class="story-item" onclick="${myStory ? `viewStory('${myStory.id}')` : `openCreateModal('story')`}">
+                    <div class="${myStory ? 'story-ring' : 'story-ring-none'}">
+                        <img src="${getValidAvatar(currentUser.avatar)}" onerror="this.src=window.SAFE_AVATAR" class="story-avatar">
+                        <button type="button" onclick="event.stopPropagation(); openCreateModal('story')" style="position:absolute;bottom:0;right:0;width:20px;height:20px;border-radius:9999px;background:#0095f6;color:#fff;border:2px solid #fff;font-size:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;">
+                            <i class="fa-solid fa-plus"></i>
+                        </button>
+                    </div>
+                    <span style="font-size:11px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:64px;text-align:center;color:#374151;">Hikayen</span>
+                </div>
+            `;
+
+            const seenUsers = new Set([currentUser.username]);
+            allStories.forEach(story => {
+                if (!seenUsers.has(story.username) && !isBlockedRelationship(story.username)) {
+                    const u = allUsersMap[story.username];
+                    if (u && !u.banned) {
+                        seenUsers.add(story.username);
+                        html += `
+                            <div class="story-item" onclick="viewStory('${story.id}')">
+                                <div class="story-ring">
+                                    <img src="${getValidAvatar(u.avatar)}" onerror="this.src=window.SAFE_AVATAR" class="story-avatar">
+                                </div>
+                                <span style="font-size:11px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:64px;text-align:center;color:#1f2937;">${u.username}</span>
+                            </div>
+                        `;
+                    }
+                }
+            });
+            container.innerHTML = html;
+        }
+
+        window.viewStory = (storyId) => {
+            const story = allStories.find(s => s.id === storyId);
+            if (!story) return;
+            const u = allUsersMap[story.username] || { username: story.username, avatar: SAFE_AVATAR, verified: false };
+
+            document.getElementById("story-viewer-avatar").src = getValidAvatar(u.avatar);
+            document.getElementById("story-viewer-username").innerHTML = `${u.username} ${u.verified ? badgeHTML : ''}`;
+            document.getElementById("story-viewer-time").textContent = timeAgo(story.createdAt);
+
+            const imgEl = document.getElementById("story-viewer-img");
+            const vidEl = document.getElementById("story-viewer-video");
+            if (story.mediaType === "video") {
+                imgEl.classList.add("hidden");
+                vidEl.src = story.imageUrl;
+                vidEl.classList.remove("hidden");
+            } else {
+                vidEl.classList.add("hidden");
+                imgEl.src = story.imageUrl;
+                imgEl.classList.remove("hidden");
+            }
+
+            const capEl = document.getElementById("story-viewer-caption");
+            if (story.caption) {
+                capEl.textContent = story.caption;
+                capEl.classList.remove("hidden");
+            } else {
+                capEl.classList.add("hidden");
+            }
+
+            document.getElementById("story-viewer-modal").classList.remove("hidden");
+            const bar = document.getElementById("story-progress-bar");
+            bar.style.width = "0%";
+            clearInterval(storyTimer);
+            let progress = 0;
+            storyTimer = setInterval(() => {
+                progress += 2;
+                bar.style.width = `${progress}%`;
+                if (progress >= 100) closeStoryViewer();
+            }, 100);
+        };
+
+        window.closeStoryViewer = () => {
+            clearInterval(storyTimer);
+            document.getElementById("story-viewer-video").pause();
+            document.getElementById("story-viewer-modal").classList.add("hidden");
+        };
+
+        function buildPostCardHTML(post) {
+            const author = allUsersMap[post.username] || { username: post.username, avatar: SAFE_AVATAR, verified: false };
+            const likes = post.likes || [];
+            const isLiked = likes.includes(currentUser.username);
+            const likeTotal = getLikeCount(post);
+            const comments = post.comments || [];
+            const now = Date.now();
+            const isSponsored = post.sponsoredUntil && post.sponsoredUntil > now;
+            const isVideo = post.mediaType === "video" || post.type === "reel";
+
+            return `
+                <article class="post-card">
+                    <div class="post-header">
+                        <div class="post-author" onclick="closePostDetailModal(); openUserProfile('${author.username}')">
+                            <img src="${getValidAvatar(author.avatar)}" onerror="this.src=window.SAFE_AVATAR" class="post-avatar">
+                            <div>
+                                <div style="font-size:12px;font-weight:600;">
+                                    ${author.username}${author.verified ? badgeHTML : ''}
+                                    ${post.type === "reel" ? `<span style="margin-left:4px;font-size:10px;background:#f3e8ff;color:#6b21a8;padding:1px 6px;border-radius:4px;">Reels</span>` : ''}
+                                </div>
+                                ${isSponsored ? `<div style="font-size:10px;color:#d97706;font-weight:600;"><i class="fa-solid fa-star" style="font-size:9px;"></i> Sponsorlu • Öne Çıkarılan</div>` : ''}
+                            </div>
+                        </div>
+                        ${post.username === currentUser.username ? `
+                            <button type="button" onclick="deletePost('${post.id}')" class="icon-btn" style="color:#9ca3af;font-size:13px;" title="Sil"><i class="fa-solid fa-trash"></i></button>
+                        ` : ''}
+                    </div>
+
+                    <div class="post-media-box" ondblclick="doubleTapLike('${post.id}', this)">
+                        ${isVideo
+                            ? `<video src="${post.imageUrl}" class="post-media" controls playsinline></video>`
+                            : `<img src="${post.imageUrl}" onerror="this.src=window.SAFE_AVATAR" class="post-media" style="background:#f9fafb;">`
+                        }
+                        <i class="fa-solid fa-heart heart-overlay" style="color:#fff;font-size:64px;position:absolute;opacity:0;pointer-events:none;"></i>
+                    </div>
+
+                    <div class="post-actions">
+                        <div style="display:flex;align-items:center;gap:14px;">
+                            <button type="button" onclick="toggleLike('${post.id}')" class="icon-btn" style="color:${isLiked ? '#ef4444' : '#1f2937'};">
+                                <i class="${isLiked ? 'fa-solid' : 'fa-regular'} fa-heart"></i>
+                            </button>
+                            <button type="button" onclick="openCommentsModal('${post.id}')" class="icon-btn" style="color:#1f2937;">
+                                <i class="fa-regular fa-comment"></i>
+                            </button>
+                            <button type="button" onclick="closePostDetailModal(); sharePostToDM('${post.username}')" class="icon-btn" style="color:#1f2937;">
+                                <i class="fa-regular fa-paper-plane"></i>
+                            </button>
+                        </div>
+                        ${isSponsored ? `<span style="font-size:10px;background:#fef3c7;color:#92400e;padding:2px 8px;border-radius:4px;font-weight:600;">Öne Çıkan</span>` : ''}
+                    </div>
+
+                    <div class="post-meta">
+                        <div style="font-weight:600;margin-bottom:3px;">${likeTotal} beğenme</div>
+                        ${post.caption ? `
+                            <div style="margin-bottom:3px;">
+                                <span style="font-weight:600;margin-right:4px;cursor:pointer;" onclick="closePostDetailModal(); openUserProfile('${author.username}')">${author.username}</span>
+                                <span>${escapeHTML(post.caption)}</span>
+                            </div>
+                        ` : ''}
+                        ${comments.length > 0 ? `
+                            <button type="button" onclick="openCommentsModal('${post.id}')" style="background:none;border:none;padding:0;color:#9ca3af;font-size:12px;cursor:pointer;">
+                                ${comments.length} yorumun tümünü gör
+                            </button>
+                        ` : ''}
+                        <div style="font-size:10px;color:#9ca3af;text-transform:uppercase;margin-top:3px;">${timeAgo(post.createdAt)}</div>
+                    </div>
+                </article>
+            `;
+        }
+
+        function renderPosts() {
+            const container = document.getElementById("feed-posts");
+            const visiblePosts = allPosts.filter(p => {
+                const author = allUsersMap[p.username];
+                if (author && author.banned) return false;
+                if (isBlockedRelationship(p.username)) return false;
+                return true;
+            });
+
+            if (visiblePosts.length === 0) {
+                container.innerHTML = `<div style="padding:56px 16px;text-align:center;color:#9ca3af;font-size:13px;">Henüz paylaşım yok. Galeriden ilk fotoğraf veya videonu paylaş!</div>`;
+                return;
+            }
+
+            const now = Date.now();
+            const sortedPosts = [...visiblePosts].sort((a, b) => {
+                const aActive = (a.sponsoredUntil && a.sponsoredUntil > now) ? 1 : 0;
+                const bActive = (b.sponsoredUntil && b.sponsoredUntil > now) ? 1 : 0;
+                if (aActive !== bActive) return bActive - aActive;
+                return b.createdAt - a.createdAt;
+            });
+
+            container.innerHTML = sortedPosts.map(post => buildPostCardHTML(post)).join("");
+        }
+
+        function renderReels() {
+            const container = document.getElementById("reels-stream");
+            const reels = allPosts.filter(p => {
+                const isReel = p.type === "reel" || p.mediaType === "video";
+                const author = allUsersMap[p.username];
+                if (!isReel) return false;
+                if (author && author.banned) return false;
+                if (isBlockedRelationship(p.username)) return false;
+                return true;
+            });
+
+            if (!reels.length) {
+                container.innerHTML = `<div style="padding:56px 16px;text-align:center;color:#9ca3af;font-size:13px;">Henüz Reels videosu yok. Sağ üstteki + butonuyla Reels ekleyebilirsin.</div>`;
+                return;
+            }
+
+            const now = Date.now();
+            container.innerHTML = reels.map(reel => {
+                const author = allUsersMap[reel.username] || { username: reel.username, avatar: SAFE_AVATAR, verified: false };
+                const isLiked = (reel.likes || []).includes(currentUser.username);
+                const likeTotal = getLikeCount(reel);
+                const isSponsored = reel.sponsoredUntil && reel.sponsoredUntil > now;
+
+                return `
+                    <div style="padding:12px;background:#0a0a0a;border-bottom:1px solid #1f2937;">
+                        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                            <div style="display:flex;align-items:center;gap:8px;cursor:pointer;" onclick="openUserProfile('${author.username}')">
+                                <img src="${getValidAvatar(author.avatar)}" onerror="this.src=window.SAFE_AVATAR" style="width:32px;height:32px;border-radius:9999px;object-fit:cover;border:1px solid #374151;">
+                                <span style="font-size:12px;font-weight:600;">${author.username}${author.verified ? badgeHTML : ''}</span>
+                                ${isSponsored ? `<span style="font-size:10px;background:rgba(245,158,11,0.2);color:#fcd34d;padding:2px 6px;border-radius:4px;">Sponsorlu</span>` : ''}
+                            </div>
+                        </div>
+                        <video src="${reel.imageUrl}" style="width:100%;max-height:540px;border-radius:8px;background:#000;object-fit:contain;" controls playsinline></video>
+                        <div style="display:flex;align-items:center;gap:16px;margin-top:10px;padding:0 4px;">
+                            <button type="button" onclick="toggleLike('${reel.id}')" class="icon-btn" style="color:${isLiked ? '#ef4444' : '#fff'};font-size:14px;">
+                                <i class="${isLiked ? 'fa-solid' : 'fa-regular'} fa-heart" style="font-size:19px;"></i> <span>${likeTotal}</span>
+                            </button>
+                            <button type="button" onclick="openCommentsModal('${reel.id}')" class="icon-btn" style="color:#fff;font-size:14px;">
+                                <i class="fa-regular fa-comment" style="font-size:19px;"></i> <span>${(reel.comments || []).length}</span>
+                            </button>
+                        </div>
+                        ${reel.caption ? `<p style="font-size:12px;color:#d1d5db;margin:8px 4px 0;">${escapeHTML(reel.caption)}</p>` : ''}
+                    </div>
+                `;
+            }).join("");
+        }
+
+        window.openPostDetailModal = (postId) => {
+            activeDetailPostId = postId;
+            const post = allPosts.find(p => p.id === postId);
+            if (!post) return;
+            document.getElementById("post-detail-body").innerHTML = buildPostCardHTML(post);
+            document.getElementById("post-detail-modal").classList.remove("hidden");
+        };
+
+        window.closePostDetailModal = () => {
+            activeDetailPostId = null;
+            document.getElementById("post-detail-modal").classList.add("hidden");
+        };
+
+        window.toggleLike = async (postId) => {
+            const post = allPosts.find(p => p.id === postId);
+            if (!post) return;
+            const isLiked = (post.likes || []).includes(currentUser.username);
+            await updateDoc(doc(db, "posts", postId), {
+                likes: isLiked ? arrayRemove(currentUser.username) : arrayUnion(currentUser.username)
+            });
+            if (activeDetailPostId === postId) {
+                setTimeout(() => openPostDetailModal(postId), 200);
+            }
+        };
+
+        window.doubleTapLike = async (postId, containerEl) => {
+            const heart = containerEl.querySelector(".heart-overlay");
+            heart.classList.remove("animate-heart-burst");
+            void heart.offsetWidth;
+            heart.classList.add("animate-heart-burst");
+
+            const post = allPosts.find(p => p.id === postId);
+            if (post && !(post.likes || []).includes(currentUser.username)) {
+                await updateDoc(doc(db, "posts", postId), {
+                    likes: arrayUnion(currentUser.username)
+                });
+                if (activeDetailPostId === postId) {
+                    setTimeout(() => openPostDetailModal(postId), 200);
+                }
+            }
+        };
+
+        window.deletePost = async (postId) => {
+            if (confirm("Bu paylaşımı silmek istediğine emin misin?")) {
+                await deleteDoc(doc(db, "posts", postId));
+                if (activeDetailPostId === postId) closePostDetailModal();
+            }
+        };
+
+        window.openCommentsModal = (postId) => {
+            activeCommentPostId = postId;
+            renderCommentsList();
+            document.getElementById("comments-modal").classList.remove("hidden");
+        };
+
+        window.closeCommentsModal = () => {
+            activeCommentPostId = null;
+            document.getElementById("comments-modal").classList.add("hidden");
+        };
+
+        function renderCommentsList() {
+            const post = allPosts.find(p => p.id === activeCommentPostId);
+            const listEl = document.getElementById("comments-list");
+            if (!post || !(post.comments || []).length) {
+                listEl.innerHTML = `<p style="text-align:center;color:#9ca3af;font-size:12px;padding:32px 0;">Henüz yorum yok. İlk yorumu sen yaz!</p>`;
+                return;
+            }
+            listEl.innerHTML = post.comments.map(c => {
+                const u = allUsersMap[c.username] || { username: c.username, avatar: SAFE_AVATAR, verified: false };
+                return `
+                    <div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:12px;">
+                        <img src="${getValidAvatar(u.avatar)}" onerror="this.src=window.SAFE_AVATAR" style="width:28px;height:28px;border-radius:9999px;object-fit:cover;cursor:pointer;" onclick="closeCommentsModal(); openUserProfile('${u.username}')">
+                        <div>
+                            <div style="font-size:12px;">
+                                <span style="font-weight:600;margin-right:4px;cursor:pointer;" onclick="closeCommentsModal(); openUserProfile('${u.username}')">${u.username}${u.verified ? badgeHTML : ''}</span>
+                                <span>${escapeHTML(c.text)}</span>
+                            </div>
+                            <div style="font-size:10px;color:#9ca3af;margin-top:2px;">${timeAgo(c.createdAt)}</div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        document.getElementById("comment-add-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            if (!activeCommentPostId) return;
+            const input = document.getElementById("comment-input");
+            const text = input.value.trim();
+            if (!text) return;
+            input.value = "";
+
+            await updateDoc(doc(db, "posts", activeCommentPostId), {
+                comments: arrayUnion({
+                    username: currentUser.username,
+                    text: text,
+                    createdAt: Date.now()
+                })
+            });
+            setTimeout(renderCommentsList, 300);
+        });
+
+        window.openCreateModal = (mode = 'post') => {
+            setCreateMode(mode);
+            document.getElementById("create-file-input").value = "";
+            document.getElementById("create-caption-input").value = "";
+            document.getElementById("create-preview-img").classList.add("hidden");
+            document.getElementById("create-preview-video").classList.add("hidden");
+            document.getElementById("create-upload-placeholder").classList.remove("hidden");
+            document.getElementById("create-status").classList.add("hidden");
+            document.getElementById("create-modal").classList.remove("hidden");
+        };
+
+        window.closeCreateModal = () => {
+            document.getElementById("create-preview-video").pause();
+            document.getElementById("create-modal").classList.add("hidden");
+        };
+
+        window.setCreateMode = (mode) => {
+            createMode = mode;
+            const postBtn = document.getElementById("mode-post-btn");
+            const reelBtn = document.getElementById("mode-reel-btn");
+            const storyBtn = document.getElementById("mode-story-btn");
+            const fileInput = document.getElementById("create-file-input");
+            const hint = document.getElementById("create-upload-hint");
+
+            postBtn.style.cssText = "background:none;border:none;color:#9ca3af;padding-bottom:3px;cursor:pointer;";
+            reelBtn.style.cssText = "background:none;border:none;color:#9ca3af;padding-bottom:3px;cursor:pointer;";
+            storyBtn.style.cssText = "background:none;border:none;color:#9ca3af;padding-bottom:3px;cursor:pointer;";
+
+            if (mode === 'post') {
+                postBtn.style.cssText = "background:none;border:none;color:#0095f6;border-bottom:2px solid #0095f6;padding-bottom:3px;cursor:pointer;";
+                fileInput.accept = "image/*,video/*";
+                hint.textContent = "Galeriden fotoğraf veya video seçmek için dokun";
+                document.getElementById("create-caption-input").placeholder = "Gönderi açıklaması yaz...";
+            } else if (mode === 'reel') {
+                reelBtn.style.cssText = "background:none;border:none;color:#0095f6;border-bottom:2px solid #0095f6;padding-bottom:3px;cursor:pointer;";
+                fileInput.accept = "video/*";
+                hint.textContent = "Galeriden Reels videosu seçmek için dokun";
+                document.getElementById("create-caption-input").placeholder = "Reels açıklaması yaz...";
+            } else {
+                storyBtn.style.cssText = "background:none;border:none;color:#0095f6;border-bottom:2px solid #0095f6;padding-bottom:3px;cursor:pointer;";
+                fileInput.accept = "image/*,video/*";
+                hint.textContent = "Galeriden hikaye fotoğrafı veya videosu seç";
+                document.getElementById("create-caption-input").placeholder = "Hikayene not ekle (isteğe bağlı)...";
+            }
+        };
+
+        document.getElementById("create-file-input").addEventListener("change", (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const url = URL.createObjectURL(file);
+            document.getElementById("create-upload-placeholder").classList.add("hidden");
+
+            const imgEl = document.getElementById("create-preview-img");
+            const vidEl = document.getElementById("create-preview-video");
+            if (file.type.startsWith("video/")) {
+                imgEl.classList.add("hidden");
+                vidEl.src = url;
+                vidEl.classList.remove("hidden");
+            } else {
+                vidEl.classList.add("hidden");
+                imgEl.src = url;
+                imgEl.classList.remove("hidden");
+            }
+        });
+
+        window.publishContent = async () => {
+            const file = document.getElementById("create-file-input").files[0];
+            const caption = document.getElementById("create-caption-input").value.trim();
+            const statusEl = document.getElementById("create-status");
+            const btn = document.getElementById("publish-content-btn");
+
+            if (!file) {
+                showInAppError("Lütfen galeriden bir fotoğraf veya video seçin.");
+                return;
+            }
+
+            btn.disabled = true;
+            statusEl.classList.remove("hidden");
+
+            try {
+                const mediaUrl = await uploadMediaFile(file, false);
+                const mediaType = file.type.startsWith("video/") ? "video" : "image";
+
+                if (createMode === 'story') {
+                    await addDoc(collection(db, "stories"), {
+                        username: currentUser.username,
+                        imageUrl: mediaUrl,
+                        mediaType: mediaType,
+                        caption: caption,
+                        createdAt: Date.now()
+                    });
+                    closeCreateModal();
+                    switchTab('feed');
+                } else {
+                    await addDoc(collection(db, "posts"), {
+                        username: currentUser.username,
+                        imageUrl: mediaUrl,
+                        mediaType: mediaType,
+                        type: createMode === 'reel' ? 'reel' : 'post',
+                        caption: caption,
+                        likes: [],
+                        likeBoost: 0,
+                        comments: [],
+                        sponsoredUntil: 0,
+                        createdAt: Date.now()
+                    });
+                    closeCreateModal();
+                    switchTab(createMode === 'reel' ? 'reels' : 'feed');
+                }
+            } catch (err) {
+                showInAppError(err.message || "Paylaşım yüklenirken uygulama içi hata oluştu.");
+            } finally {
+                btn.disabled = false;
+                statusEl.classList.add("hidden");
+            }
+        };
+
+        document.getElementById("explore-search-input").addEventListener("input", (e) => {
+            const q = e.target.value.trim().toLowerCase();
+            const usersListEl = document.getElementById("explore-users-list");
+            const gridEl = document.getElementById("explore-grid");
+
+            if (!q) {
+                usersListEl.classList.add("hidden");
+                gridEl.classList.remove("hidden");
+                return;
+            }
+
+            usersListEl.classList.remove("hidden");
+            gridEl.classList.add("hidden");
+
+            const matches = Object.values(allUsersMap).filter(u =>
+                !u.banned &&
+                !isBlockedRelationship(u.username) &&
+                (u.username.includes(q) || (u.fullName && u.fullName.toLowerCase().includes(q)))
+            );
+
+            usersListEl.innerHTML = matches.length ? matches.map(u => `
+                <div onclick="openUserProfile('${u.username}')" style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #f3f4f6;cursor:pointer;">
+                    <img src="${getValidAvatar(u.avatar)}" onerror="this.src=window.SAFE_AVATAR" style="width:40px;height:40px;border-radius:9999px;object-fit:cover;border:1px solid #e5e7eb;">
+                    <div>
+                        <div style="font-size:12px;font-weight:600;">${u.username}${u.verified ? badgeHTML : ''}</div>
+                        <div style="font-size:11px;color:#6b7280;">${escapeHTML(u.fullName || '')}</div>
+                    </div>
+                </div>
+            `).join("") : `<p style="font-size:12px;color:#9ca3af;text-align:center;padding:24px 0;">Kullanıcı bulunamadı.</p>`;
+        });
+
+        function renderExploreGrid() {
+            const grid = document.getElementById("explore-grid");
+            const now = Date.now();
+            const visible = allPosts.filter(p => {
+                const author = allUsersMap[p.username];
+                if (author && author.banned) return false;
+                if (isBlockedRelationship(p.username)) return false;
+                return true;
+            });
+
+            const sorted = [...visible].sort((a, b) => {
+                const aS = (a.sponsoredUntil && a.sponsoredUntil > now) ? 1 : 0;
+                const bS = (b.sponsoredUntil && b.sponsoredUntil > now) ? 1 : 0;
+                return bS - aS || b.createdAt - a.createdAt;
+            });
+
+            grid.innerHTML = sorted.map(p => {
+                const isVideo = p.mediaType === "video" || p.type === "reel";
+                return `
+                    <div onclick="openPostDetailModal('${p.id}')" class="grid-cell">
+                        ${isVideo
+                            ? `<video src="${p.imageUrl}"></video><i class="fa-solid fa-clapperboard" style="color:#fff;font-size:12px;position:absolute;top:6px;left:6px;"></i>`
+                            : `<img src="${p.imageUrl}" onerror="this.src=window.SAFE_AVATAR">`
+                        }
+                        ${(p.sponsoredUntil && p.sponsoredUntil > now) ? `<span style="position:absolute;top:4px;right:4px;background:#f59e0b;color:#fff;font-size:9px;padding:1px 4px;border-radius:3px;">Sponsorlu</span>` : ''}
+                    </div>
+                `;
+            }).join("");
+        }
+
+        window.openUserProfile = async (username) => {
+            if (!username) return;
+            const cleanUsername = String(username).trim().toLowerCase();
+            if (cleanUsername === currentUser.username) {
+                switchTab('profile');
+                return;
+            }
+
+            viewingExtUsername = cleanUsername;
+            extProfileFilter = 'all';
+            document.getElementById("ext-profile-dropdown").classList.add("hidden");
+            switchTab('user-profile');
+
+            if (!allUsersMap[cleanUsername]) {
+                try {
+                    const snap = await getDoc(doc(db, "users", cleanUsername));
+                    if (snap.exists()) allUsersMap[cleanUsername] = snap.data();
+                } catch (_) {
+                    showInAppError("Kullanıcı profili açılamadı.");
+                }
+            }
+            renderFullUserProfile();
+        };
+
+        window.closeFullUserProfile = () => {
+            viewingExtUsername = null;
+            switchTab('feed');
+        };
+
+        window.toggleExtProfileMenu = () => {
+            document.getElementById("ext-profile-dropdown").classList.toggle("hidden");
+        };
+
+        window.setExtProfileFilter = (filterType) => {
+            extProfileFilter = filterType;
+            const allBtn = document.getElementById("ext-subtab-all");
+            const reelsBtn = document.getElementById("ext-subtab-reels");
+            if (filterType === 'all') {
+                allBtn.style.cssText = "flex:1;padding:10px;background:none;border:none;border-bottom:2px solid #111827;font-weight:600;cursor:pointer;";
+                reelsBtn.style.cssText = "flex:1;padding:10px;background:none;border:none;color:#9ca3af;cursor:pointer;";
+            } else {
+                reelsBtn.style.cssText = "flex:1;padding:10px;background:none;border:none;border-bottom:2px solid #111827;font-weight:600;cursor:pointer;";
+                allBtn.style.cssText = "flex:1;padding:10px;background:none;border:none;color:#9ca3af;cursor:pointer;";
+            }
+            renderFullUserProfile();
+        };
+
+        function renderFullUserProfile() {
+            const username = viewingExtUsername;
+            if (!username) return;
+            const u = allUsersMap[username];
+            if (!u) {
+                document.getElementById("ext-profile-top-username").textContent = username;
+                document.getElementById("ext-profile-grid").innerHTML = `<div style="grid-column:span 3;padding:40px 12px;text-align:center;color:#9ca3af;font-size:12px;">Kullanıcı bilgileri yükleniyor...</div>`;
+                return;
+            }
+
+            const userPosts = allPosts.filter(p => p.username === username);
+            const isFollowing = (currentUser.following || []).includes(username);
+            const iBlockedThem = (currentUser.blockedUsers || []).includes(username);
+            const theyBlockedMe = (u.blockedUsers || []).includes(currentUser.username);
+
+            document.getElementById("ext-profile-top-username").innerHTML = `${u.username}${u.verified ? badgeHTML : ''}`;
+            document.getElementById("ext-profile-avatar").src = getValidAvatar(u.avatar);
+            document.getElementById("ext-profile-posts").textContent = userPosts.length;
+            document.getElementById("ext-profile-followers").textContent = getFollowerCount(u);
+            document.getElementById("ext-profile-following").textContent = (u.following || []).length;
+            document.getElementById("ext-profile-fullname").textContent = u.fullName || u.username;
+            document.getElementById("ext-profile-bio").textContent = u.bio || "";
+
+            const blockedBanner = document.getElementById("ext-profile-blocked-banner");
+            const theyBlockedBanner = document.getElementById("ext-profile-they-blocked-banner");
+            const actionsBox = document.getElementById("ext-profile-actions");
+            const contentArea = document.getElementById("ext-profile-content-area");
+            const dropBlockBtn = document.getElementById("ext-block-action-btn");
+
+            dropBlockBtn.innerHTML = iBlockedThem
+                ? `<i class="fa-solid fa-unlock"></i> <span>Engeli Kaldır</span>`
+                : `<i class="fa-solid fa-ban"></i> <span>Kullanıcıyı Engelle</span>`;
+            dropBlockBtn.onclick = () => {
+                document.getElementById("ext-profile-dropdown").classList.add("hidden");
+                toggleBlockUser(username);
+            };
+
+            if (iBlockedThem) {
+                blockedBanner.classList.remove("hidden");
+                theyBlockedBanner.classList.add("hidden");
+                actionsBox.classList.add("hidden");
+                contentArea.classList.add("hidden");
+                document.getElementById("ext-unblock-inline-btn").onclick = () => toggleBlockUser(username);
+                return;
+            }
+
+            if (theyBlockedMe) {
+                blockedBanner.classList.add("hidden");
+                theyBlockedBanner.classList.remove("hidden");
+                actionsBox.classList.add("hidden");
+                contentArea.classList.add("hidden");
+                return;
+            }
+
+            blockedBanner.classList.add("hidden");
+            theyBlockedBanner.classList.add("hidden");
+            actionsBox.classList.remove("hidden");
+            contentArea.classList.remove("hidden");
+
+            const followBtn = document.getElementById("ext-follow-btn");
+            followBtn.textContent = isFollowing ? "Takip Ediliyor" : "Takip Et";
+            followBtn.style.background = isFollowing ? "#e5e7eb" : "#0095f6";
+            followBtn.style.color = isFollowing ? "#1f2937" : "#fff";
+
+            followBtn.onclick = async () => {
+                const meRef = doc(db, "users", currentUser.username);
+                const targetRef = doc(db, "users", username);
+                if (isFollowing) {
+                    await updateDoc(meRef, { following: arrayRemove(username) });
+                    await updateDoc(targetRef, { followers: arrayRemove(currentUser.username) });
+                } else {
+                    await updateDoc(meRef, { following: arrayUnion(username) });
+                    await updateDoc(targetRef, { followers: arrayUnion(currentUser.username) });
+                }
+            };
+
+            document.getElementById("ext-msg-btn").onclick = () => {
+                switchTab('dm');
+                openChatWith(username);
+            };
+
+            document.getElementById("ext-block-btn").onclick = () => toggleBlockUser(username);
+
+            const filteredUserPosts = extProfileFilter === 'reels'
+                ? userPosts.filter(p => p.type === 'reel' || p.mediaType === 'video')
+                : userPosts;
+
+            const gridEl = document.getElementById("ext-profile-grid");
+            if (!filteredUserPosts.length) {
+                gridEl.innerHTML = `<div style="grid-column:span 3;padding:40px 12px;text-align:center;color:#9ca3af;font-size:12px;">Henüz paylaşım yok.</div>`;
+                return;
+            }
+
+            gridEl.innerHTML = filteredUserPosts.map(p => {
+                const isVideo = p.mediaType === "video" || p.type === "reel";
+                return `
+                    <div onclick="openPostDetailModal('${p.id}')" class="grid-cell">
+                        ${isVideo
+                            ? `<video src="${p.imageUrl}"></video><i class="fa-solid fa-clapperboard" style="color:#fff;font-size:12px;position:absolute;top:6px;right:6px;"></i>`
+                            : `<img src="${p.imageUrl}" onerror="this.src=window.SAFE_AVATAR">`
+                        }
+                    </div>
+                `;
+            }).join("");
+        }
+
+        window.toggleBlockUser = async (targetUsername) => {
+            if (!targetUsername || targetUsername === currentUser.username) return;
+            const myBlocked = currentUser.blockedUsers || [];
+            const isCurrentlyBlocked = myBlocked.includes(targetUsername);
+            const meRef = doc(db, "users", currentUser.username);
+            const targetRef = doc(db, "users", targetUsername);
+
+            if (isCurrentlyBlocked) {
+                await updateDoc(meRef, { blockedUsers: arrayRemove(targetUsername) });
+            } else {
+                if (!confirm(`@${targetUsername} kullanıcısını engellemek istediğine emin misin? Engellediğinde gönderilerini görmezsin ve mesajlaşamazsınız.`)) return;
+                await updateDoc(meRef, {
+                    blockedUsers: arrayUnion(targetUsername),
+                    following: arrayRemove(targetUsername),
+                    followers: arrayRemove(targetUsername)
+                });
+                await updateDoc(targetRef, {
+                    following: arrayRemove(currentUser.username),
+                    followers: arrayRemove(currentUser.username)
+                });
+                if (activeChatPartner === targetUsername) closeChat();
+            }
+        };
+
+        function renderBlockedUsersInSettings() {
+            const listEl = document.getElementById("blocked-users-settings-list");
+            const blocked = currentUser.blockedUsers || [];
+            if (!blocked.length) {
+                listEl.innerHTML = `<p style="color:#9ca3af;margin:0;">Engellenen kullanıcı yok.</p>`;
+                return;
+            }
+            listEl.innerHTML = blocked.map(uname => `
+                <div style="display:flex;align-items:center;justify-content:space-between;background:#fff;padding:8px;border-radius:6px;border:1px solid #e5e7eb;margin-bottom:6px;">
+                    <span style="font-weight:600;">@${uname}</span>
+                    <button type="button" onclick="toggleBlockUser('${uname}')" style="background:none;border:none;color:#0095f6;font-weight:600;font-size:12px;cursor:pointer;">Engeli Kaldır</button>
+                </div>
+            `).join("");
+        }
+
+        function renderProfilePosts() {
+            const myPosts = allPosts.filter(p => p.username === currentUser.username);
+            document.getElementById("profile-posts-count").textContent = myPosts.length;
+            document.getElementById("profile-posts-grid").innerHTML = myPosts.map(p => `
+                <div onclick="openPostDetailModal('${p.id}')" class="grid-cell">
+                    ${(p.mediaType === "video" || p.type === "reel")
+                        ? `<video src="${p.imageUrl}"></video><i class="fa-solid fa-clapperboard" style="color:#fff;font-size:12px;position:absolute;top:6px;right:6px;"></i>`
+                        : `<img src="${p.imageUrl}" onerror="this.src=window.SAFE_AVATAR">`
+                    }
+                </div>
+            `).join("");
+        }
+
+        document.getElementById("change-avatar-input").addEventListener("change", async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            try {
+                const persistentUrl = await uploadMediaFile(file, true);
+                currentUser.avatar = persistentUrl;
+                updateCurrentUserUI();
+                await updateDoc(doc(db, "users", currentUser.username), { avatar: persistentUrl });
+            } catch (_) {
+                showInAppError("Profil fotoğrafı güncellenemedi. Lütfen tekrar seçin.");
+            }
+        });
+
+        window.openEditProfileModal = () => {
+            document.getElementById("edit-fullname").value = currentUser.fullName || "";
+            document.getElementById("edit-bio").value = currentUser.bio || "";
+            document.getElementById("edit-profile-modal").classList.remove("hidden");
+        };
+
+        window.saveProfileDetails = async () => {
+            await updateDoc(doc(db, "users", currentUser.username), {
+                fullName: document.getElementById("edit-fullname").value.trim(),
+                bio: document.getElementById("edit-bio").value.trim()
+            });
+            document.getElementById("edit-profile-modal").classList.add("hidden");
+        };
+
+        window.openSettingsModal = () => {
+            renderBlockedUsersInSettings();
+            document.getElementById("settings-modal").classList.remove("hidden");
+        };
+
+        function renderActivity() {
+            const myPosts = allPosts.filter(p => p.username === currentUser.username);
+            let items = [];
+            myPosts.forEach(p => {
+                (p.likes || []).forEach(liker => {
+                    if (liker !== currentUser.username) {
+                        items.push(`<div style="display:flex;align-items:center;gap:10px;padding:6px 0;cursor:pointer;" onclick="openUserProfile('${liker}')"><i class="fa-solid fa-heart" style="color:#ef4444;"></i> <span><b>${liker}</b> paylaşımını beğendi.</span></div>`);
+                    }
+                });
+                (p.comments || []).forEach(c => {
+                    if (c.username !== currentUser.username) {
+                        items.push(`<div style="display:flex;align-items:center;gap:10px;padding:6px 0;cursor:pointer;" onclick="openUserProfile('${c.username}')"><i class="fa-solid fa-comment" style="color:#3b82f6;"></i> <span><b>${c.username}</b> yorum yaptı: "${escapeHTML(c.text)}"</span></div>`);
+                    }
+                });
+            });
+            document.getElementById("activity-list").innerHTML = items.length ? items.join("") : `<p style="color:#9ca3af;text-align:center;padding:32px 0;">Henüz yeni hareket yok.</p>`;
+        }
+
+        function renderDMUsers() {
+            const listEl = document.getElementById("dm-users-list");
+            const otherUsers = Object.values(allUsersMap).filter(u =>
+                u.username !== currentUser.username &&
+                !u.banned &&
+                !isBlockedRelationship(u.username)
+            );
+            if (!otherUsers.length) {
+                listEl.innerHTML = `<p style="font-size:12px;color:#9ca3af;text-align:center;padding:32px 0;">Henüz mesajlaşabileceğin başka kullanıcı yok.</p>`;
+                return;
+            }
+            listEl.innerHTML = otherUsers.map(u => `
+                <div onclick="openChatWith('${u.username}')" style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #f3f4f6;cursor:pointer;">
+                    <div style="display:flex;align-items:center;gap:12px;">
+                        <img src="${getValidAvatar(u.avatar)}" onerror="this.src=window.SAFE_AVATAR" style="width:46px;height:46px;border-radius:9999px;object-fit:cover;border:1px solid #e5e7eb;">
+                        <div>
+                            <div style="font-size:13px;font-weight:600;">${u.username}${u.verified ? badgeHTML : ''}</div>
+                            <div style="font-size:12px;color:#9ca3af;">${escapeHTML(u.fullName || 'Deva Chat Lite')}</div>
+                        </div>
+                    </div>
+                    <i class="fa-regular fa-paper-plane" style="color:#9ca3af;"></i>
+                </div>
+            `).join("");
+        }
+
+        function updateDMTopProfileCard(partnerUsername) {
+            const partner = allUsersMap[partnerUsername] || { username: partnerUsername, fullName: partnerUsername, avatar: SAFE_AVATAR, verified: false };
+            const partnerPostCount = allPosts.filter(p => p.username === partnerUsername).length;
+            document.getElementById("dm-top-avatar").src = getValidAvatar(partner.avatar);
+            document.getElementById("dm-top-fullname").textContent = partner.fullName || partner.username;
+            document.getElementById("dm-top-username").innerHTML = `@${partner.username}${partner.verified ? badgeHTML : ''}`;
+            document.getElementById("dm-top-stats").textContent = `${getFollowerCount(partner)} takipçi • ${partnerPostCount} gönderi`;
+        }
+
+        window.sharePostToDM = (targetUsername) => {
+            if (isBlockedRelationship(targetUsername)) {
+                showInAppError("Bu kullanıcıyla mesajlaşamazsınız.");
+                return;
+            }
+            switchTab('dm');
+            if (targetUsername !== currentUser.username) openChatWith(targetUsername);
+        };
+
+        window.openChatWith = (partnerUsername) => {
+            if (isBlockedRelationship(partnerUsername)) {
+                showInAppError("Engellenen kullanıcıyla sohbet başlatılamaz.");
+                return;
+            }
+            activeChatPartner = partnerUsername;
+            const partner = allUsersMap[partnerUsername] || { username: partnerUsername, avatar: SAFE_AVATAR, verified: false };
+
+            document.getElementById("dm-list-view").classList.add("hidden");
+            document.getElementById("dm-chat-view").classList.remove("hidden");
+            document.getElementById("chat-partner-avatar").src = getValidAvatar(partner.avatar);
+            document.getElementById("chat-partner-name").innerHTML = `${partner.username}${partner.verified ? badgeHTML : ''}`;
+            document.getElementById("chat-partner-sub").textContent = partner.fullName || partner.username;
+            updateDMTopProfileCard(partnerUsername);
+
+            const chatId = [currentUser.username, partnerUsername].sort().join("__");
+            if (chatUnsubscribe) chatUnsubscribe();
+
+            const q = query(collection(db, "chats", chatId, "messages"), orderBy("createdAt", "asc"));
+            chatUnsubscribe = onSnapshot(q, (snapshot) => {
+                const streamEl = document.getElementById("dm-messages-stream");
+                if (snapshot.empty) {
+                    streamEl.innerHTML = `<p style="text-align:center;font-size:12px;color:#9ca3af;padding:16px 0;">Sohbeti başlatmak için bir mesaj yaz.</p>`;
+                    return;
+                }
+                streamEl.innerHTML = snapshot.docs.map(d => {
+                    const m = d.data();
+                    const isMe = m.sender === currentUser.username;
+                    return `
+                        <div class="msg-row ${isMe ? 'msg-me' : 'msg-other'}">
+                            ${!isMe ? `<img src="${getValidAvatar(partner.avatar)}" onerror="this.src=window.SAFE_AVATAR" style="width:24px;height:24px;border-radius:9999px;object-fit:cover;cursor:pointer;" onclick="openUserProfile('${partner.username}')">` : ''}
+                            <div class="msg-bubble ${isMe ? 'bubble-me' : 'bubble-other'}">${escapeHTML(m.text)}</div>
+                        </div>
+                    `;
+                }).join("");
+                const box = document.getElementById("chat-messages-box");
+                box.scrollTop = box.scrollHeight;
+            });
+        };
+
+        window.closeChat = () => {
+            if (chatUnsubscribe) chatUnsubscribe();
+            activeChatPartner = null;
+            document.getElementById("dm-chat-view").classList.add("hidden");
+            document.getElementById("dm-list-view").classList.remove("hidden");
+        };
+
+        document.getElementById("chat-send-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            if (!activeChatPartner) return;
+            if (isBlockedRelationship(activeChatPartner)) {
+                showInAppError("Mesaj gönderilemiyor.");
+                return;
+            }
+            const input = document.getElementById("chat-message-input");
+            const text = input.value.trim();
+            if (!text) return;
+            input.value = "";
+
+            const chatId = [currentUser.username, activeChatPartner].sort().join("__");
+            await addDoc(collection(db, "chats", chatId, "messages"), {
+                sender: currentUser.username,
+                text: text,
+                createdAt: Date.now()
+            });
+        });
+
+        function renderAdminDashboard() {
+            renderAdminUsers();
+            renderAdminPosts();
+        }
+
+        document.getElementById("admin-user-search").addEventListener("input", renderAdminUsers);
+        document.getElementById("admin-post-user-filter").addEventListener("input", renderAdminPosts);
+        document.getElementById("admin-post-type-filter").addEventListener("change", renderAdminPosts);
+
+        function renderAdminUsers() {
+            const filter = document.getElementById("admin-user-search").value.trim().toLowerCase();
+            const listEl = document.getElementById("admin-users-list");
+            const users = Object.values(allUsersMap).filter(u => u.username.includes(filter));
+
+            listEl.innerHTML = users.map(u => {
+                const followerTotal = getFollowerCount(u);
+                return `
+                    <div style="background:#030712;padding:12px;border-radius:8px;border:1px solid ${u.banned ? '#dc2626' : '#1f2937'};margin-bottom:10px;">
+                        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+                            <div style="display:flex;align-items:center;gap:10px;">
+                                <img src="${getValidAvatar(u.avatar)}" onerror="this.src=window.SAFE_AVATAR" style="width:36px;height:36px;border-radius:9999px;object-fit:cover;">
+                                <div>
+                                    <div style="font-size:12px;font-weight:600;">@${u.username} ${u.verified ? badgeHTML : ''} ${u.banned ? `<span style="background:#dc2626;color:#fff;font-size:10px;padding:1px 6px;border-radius:4px;">YASAKLI</span>` : ''}</div>
+                                    <div style="font-size:11px;color:#34d399;font-family:monospace;">Şifre: ${escapeHTML(u.password || '')} • Takipçi: ${followerTotal}</div>
+                                </div>
+                            </div>
+                            <div style="display:flex;gap:6px;">
+                                <button type="button" onclick="adminToggleVerify('${u.username}',${!u.verified})" style="padding:6px 10px;border-radius:6px;border:none;font-size:11px;font-weight:600;cursor:pointer;background:${u.verified ? '#1f2937' : '#0095f6'};color:${u.verified ? '#60a5fa' : '#fff'};">
+                                    ${u.verified ? 'Tiki Kaldır' : 'Mavi Tik Ver'}
+                                </button>
+                                <button type="button" onclick="adminToggleBan('${u.username}', ${!u.banned})" style="padding:6px 10px;border-radius:6px;border:none;font-size:11px;font-weight:600;cursor:pointer;background:${u.banned ? '#059669' : '#dc2626'};color:#fff;">
+                                    ${u.banned ? 'Yasağı Kaldır' : 'Yasakla'}
+                                </button>
+                            </div>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+                            <span style="font-size:11px;color:#9ca3af;">Takipçi Sayısı:</span>
+                            <input type="number" id="admin-followers-${u.username}" value="${followerTotal}" min="0" class="admin-input" style="width:100px;">
+                            <button type="button" onclick="adminSetFollowerCount('${u.username}')" style="background:#2563eb;color:#fff;border:none;font-size:11px;font-weight:600;padding:7px 12px;border-radius:6px;cursor:pointer;">Takipçi Kaydet</button>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:8px;">
+                            <input type="text" id="admin-bio-${u.username}" value="${escapeAttr(u.bio || '')}" placeholder="Kullanıcı profil biyografisi..." class="admin-input" style="flex:1;">
+                            <button type="button" onclick="adminUpdateUserBio('${u.username}')" style="background:#1f2937;color:#93c5fd;border:1px solid #374151;font-size:11px;font-weight:600;padding:7px 12px;border-radius:6px;cursor:pointer;">Biyografi Kaydet</button>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        window.adminSetFollowerCount = async (username) => {
+            const u = allUsersMap[username];
+            if (!u) return;
+            const desiredTotal = parseInt(document.getElementById(`admin-followers-${username}`).value, 10) || 0;
+            const realFollowersCount = (u.followers || []).length;
+            await updateDoc(doc(db, "users", username), { followerBoost: desiredTotal - realFollowersCount });
+            alert(`@${username} kullanıcısının takipçi sayısı ${desiredTotal} olarak ayarlandı.`);
+        };
+
+        window.adminToggleVerify = async (username, status) => {
+            await updateDoc(doc(db, "users", username), { verified: status });
+        };
+
+        window.adminToggleBan = async (username, status) => {
+            const msg = status ? `@${username} kullanıcısını yasaklamak istediğine emin misin?` : `@
